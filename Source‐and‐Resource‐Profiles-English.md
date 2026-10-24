@@ -2,15 +2,15 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English)
 
-This page describes separate capabilities beyond CLI project versions 1–6 and their boundaries. **A source-analysis report, an abstract protocol check, and actual storage authority are not the same result.**
+SGD analyzes row representations, project source, codecs, and resource protocols as distinct units. This page covers the v5 whole-row analyzer and the separate library/helper APIs available alongside CLI project versions 1–6. Use each result’s profile and scope to assemble the evidence needed for integration; the roadmap describes the remaining work on actual storage authority.
 
 ## Scope of Rust whole-row analysis
 
-The v5 analyzer uses the `syn` AST to follow production-library modules, local path dependencies, imports, and re-exports. It analyzes supported Eq conjunctions, finite u32 quotients, owned primitive fields, unit enums, one-field wrappers, and exact getters. For timestamp macros, it validates a restricted template. It analyzes the expansion AST rather than trusting the macro's name.
+The v5 analyzer follows production-library modules, local path dependencies, imports, and re-exports through the `syn` AST. It analyzes supported Eq conjunctions, finite u32 quotients, owned primitive fields, unit enums, one-field wrappers, and exact getters. Timestamp macro support validates a restricted template and inspects the expansion AST to establish the actual representation.
 
-It rejects unsupported Eq, unclassified fields, shared mutable values, and custom Clone/Drop. It also rejects shadowed traits/primitives/macros, conditional bound items, opaque implementation-producing macros, and similar unsupported constructs. Getter chains have at most 4 methods. A consuming getter requires derived Copy. The production-library scope excludes literal test/Kani conditions. This is not all-target, all-feature, or effect coverage.
+This profile targets source whose field classification and immutability it can establish. It rejects unsupported Eq, unclassified fields, shared mutable values, custom Clone/Drop, shadowed traits/primitives/macros, conditional bound items, and opaque implementation-producing macros. Getter chains contain at most four methods, with derived Copy required for consuming getters. Production-library analysis excludes literal test/Kani conditions; broader target, feature, and effect coverage remains an integration requirement.
 
-Controlled generated-output exclusions apply only to the exact adapter, primitive-library, and manifest paths. Original module hooks, manifests, and local Cargo configuration remain source inputs. The analyzer rejects a bound type that resolves through an excluded generated file. The exclusion prevents old generated artifacts from becoming their own inputs and causing endless staleness. It does not confer trust on an entire directory.
+The compiler excludes only the exact managed adapter, primitive-library, and manifest paths, preventing old output from becoming its own source input during regeneration. Original module hooks, manifests, and local Cargo configuration remain inputs, and a bound type resolving through excluded output fails analysis. This narrowly scoped exclusion avoids staleness loops while preserving checks on the surrounding source.
 
 ## Closed source scope
 
@@ -19,15 +19,15 @@ cargo build --locked --release --manifest-path tools/rust-bindings/Cargo.toml
 tools/rust-bindings/target/release/sgd-rust-bindings source-scope --root /absolute/app
 ```
 
-If you set a separate `CARGO_TARGET_DIR`, the executable path changes accordingly. This separate command checks library, binary, integration-test, example, and bench targets discovered by `cargo metadata --offline --locked` against a small unconditional Rust language. It resolves function re-exports and immutable aliases to their actual identities. It permits the name `write` but rejects a path that resolves to `std::fs::write`. It checks every loaded function body and import, including unused functions.
+The `source-scope` command checks library, binary, integration-test, example, and bench targets discovered by `cargo metadata --offline --locked` against a small unconditional Rust language. It follows function re-exports and immutable aliases to their actual identities, allowing a local function named `write` while rejecting a path to `std::fs::write`. Every loaded function body and import participates, including unused functions. If you set `CARGO_TARGET_DIR`, adjust the executable path above accordingly.
 
-The initial profile rejects registry dependencies, feature/conditional views, build scripts, and procedural macros. It also rejects custom type/trait/receiver dispatch, callbacks, closures, mutable bindings, and unsafe code. It rejects documentation attributes/comments and other unsupported constructs. Documentation tests can create executables not listed by Cargo metadata. This is not a general Rust verifier that admits the complete current Parangsae source.
+This closed analysis scope excludes registry dependencies, feature/conditional views, build scripts, and procedural macros. The profile also rejects custom type/trait/receiver dispatch, callbacks, closures, mutable bindings, and unsafe code. It also rejects documentation attributes and comments because doc tests can create executables outside Cargo metadata’s target inventory. Admitting the complete current Parangsae source requires additional profiles for constructs beyond this small language.
 
-The result is `rust-source-scope-v1`, with scope `all-discovered-targets-unconditional-closed-source` and `storageAuthority:false`. It rechecks discovery, source bytes, and absence probes before success. It does not create an atomic filesystem snapshot. The failure diagnostic is `TLC308`.
+A successful report records `rust-source-scope-v1`, scope `all-discovered-targets-unconditional-closed-source`, and `storageAuthority:false`. Before returning, the analyzer rechecks target discovery, source bytes, and absence probes; failures use `TLC308`. The roadmap distinguishes these rechecks from an atomic filesystem snapshot.
 
 ## Native codec recipes
 
-A v5 getter-only source plan does not establish the actual behavior of decoding constructors. `rust-codec-recipe-v1` binds a selected Fact, codec module, encoder/decoder leaves, plain wire type, and literal physical-column descriptor. Every column, native field, and wire field must participate in exactly one mapping.
+The `rust-codec-recipe-v1` profile extends v5 getter analysis to examine the actual behavior of decoding constructors. It binds a selected Fact, codec module, encoder/decoder leaves, plain wire type, and literal physical-column descriptor. Every column, native field, and wire field must have exactly one mapping.
 
 ```sh
 cargo run --locked --manifest-path tools/rust-bindings/Cargo.toml -- codec-recipe \
@@ -35,9 +35,9 @@ cargo run --locked --manifest-path tools/rust-bindings/Cargo.toml -- codec-recip
   --binding tests/fixtures/rust-codec-recipe/codec-binding.json
 ```
 
-The checker inspects the selected native constructor's actual resolved type, signature, and body. Currently supported recipes include exact scalar identity, one-field tuple wrapping, and the current ASCII Symbol validation algorithm. The checker does not admit a function merely because its name is `new`. It rejects unsupported constructors, dispatch, conditional items, callbacks, and additional helper bodies.
+Constructor analysis uses the actual resolved type, signature, and body. Supported recipes currently cover exact scalar identity, one-field tuple wrapping, and the current ASCII Symbol validation algorithm. Admission depends on that implementation rather than a name such as `new`; unsupported constructors, dispatch, conditional items, callbacks, and additional helper bodies fail analysis.
 
-The Funding fixture preserves 9 physical fields, including the original receipt omitted by Eq. Tests compare physical fields independently so paired encoder/decoder mistakes cannot hide behind a round trip alone. Coordinated changes to the descriptor and both leaves can describe a different source format. Compatibility with actual existing Parquet files remains a separate integration obligation.
+The Funding fixture preserves nine physical fields, including the original receipt time omitted by Eq. Independent physical-field tests expose paired encoder/decoder mistakes that a round trip could hide. Because coordinated changes to the descriptor and both leaves can define a different source format, integration must also check compatibility with actual existing Parquet files.
 
 | Route | API |
 | --- | --- |
@@ -45,25 +45,25 @@ The Funding fixture preserves 9 physical fields, including the original receipt 
 | TypeScript library | `analyzeCodecRecipe({application,binding})`; `recheckCodecRecipe({report})` |
 | Helper CLI | `codec-recipe --root APP --binding JSON` |
 
-TS recheck requires the private context associated with the exact report object created by analysis. JSON serialization/parsing or copying cannot restore the live capture. The recipe report's scope is `selected-codec-and-native-constructor-closure`. Storage authority is false. The error code is `TLC309`.
+TypeScript recheck uses private context attached to the exact report object returned by the original analysis. Keep that object for rechecks: JSON serialization/parsing or a copy cannot restore the live capture. Recipe reports identify scope `selected-codec-and-native-constructor-closure` and `storageAuthority:false`, with `TLC309` for errors.
 
-Cargo discovery's `discovered-targets-only` provides inventory evidence. It does not establish that every target body and effect meets the profile. Default-registry prerequisites and global configuration, caches, toolchain, and platform belong to the stated trusted environment. The new captured-input route does not reuse the old generated-output exclusions. The controlled expected-source boundary needed for resource-output bootstrap and regeneration remains unfinished.
+Cargo discovery supplies a `discovered-targets-only` inventory, while body analysis separately covers the selected codec and constructors. Default-registry prerequisites and global configuration, caches, toolchain, and platform form the stated trusted environment. The new captured-input route does not reuse existing generated-output exclusions, leaving a controlled expected-source boundary to establish before resource-output bootstrap and regeneration.
 
 Sources: [Rust helper reference](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tools/rust-bindings/README.md), [codec guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/codec-recipes.md), [codec TS API](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/codec-recipe.ts), [fixture binding](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/fixtures/rust-codec-recipe/codec-binding.json), [codec tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/codec-recipe.test.ts).
 
 ## Mixed inputs and abstract resource protocols
 
-The library's `lowerSymbolicModel({... ,profile:'protocol'})` produces symbolic IR v3, combining opaque identities and finite scalar inputs. A finite domain contains 1–64 values of one scalar kind. Native TS generates string/Boolean/bigint literal unions. Rust generates an enum for each finite input position.
+The library’s `lowerSymbolicModel({... ,profile:'protocol'})` produces symbolic IR v3 for combined opaque identities and finite scalar inputs. A finite domain contains 1–64 values of one scalar kind. Native TypeScript represents these as string/Boolean/bigint literal unions, while Rust generates an enum for each finite input position.
 
-An **abstract owner** generated through this route does not open real files or authenticate writer results merely because it accepts `send(resource,event)`. A caller saying `present` is not evidence of a file load.
+An abstract owner from this route changes model state according to observations supplied through `send(resource,event)`. For example, `present` is an abstract input from the caller. Authenticating it as a real file-load result requires a native resource owner to produce the observation internally from the selected operation.
 
 - v1 binding: `validateResourceProtocol` / `validateResourceProtocolSource`
 - v2 observed-outcome binding: `validateObservedResourceProtocol` / `validateObservedResourceProtocolSource`
 - Coverage is `required-before-write` or `independent`.
 
-`validateResourceProtocol` and `validateObservedResourceProtocol` check both required source predicates and the complete reachable relation. The two functions whose names end in `Source` check only source predicates. They do not return relation evidence. Variable-role mappings contain no writer callback, source allowlist, or arbitrary action table. None of these functions directly runs TLC. Controlled source/oracle evidence remains separate.
+`validateResourceProtocol` and `validateObservedResourceProtocol` check required source predicates together with the complete reachable relation. The `Source` variants check predicates only and return no relation evidence. Bindings map variable roles, excluding writer callbacks, source allowlists, and arbitrary action tables. Run controlled SANY/TLC and the original-action oracle first to establish source evidence, then apply these validators.
 
-## Do not overstate file state after failure
+## Write outcomes and failure observations
 
 Observed Write v2 distinguishes four terminal observations.
 
@@ -74,8 +74,8 @@ Observed Write v2 distinguishes four terminal observations.
 | Unknown result after invocation | Failed | Indeterminate | 0 |
 | Subsequent failure after confirmed replacement | Failed | Replaced | 1 |
 
-The zero in `Indeterminate` means **zero confirmed replacements**, not that the file is unchanged. `Replaced` does not establish durability either. A storage boundary requires the actual native owner to produce these observations internally from its selected operation. The owner must prepare fallible transitions and counts before the effect.
+The zero in `Indeterminate` records **zero confirmed replacements**. Because the result is uncertain, callers must not assume unchanged bytes or a safe retry. `Replaced` retains the successful replacement observation, while power-loss durability requires a separate contract. A native resource owner must produce these observations from the selected operation and prepare fallible transitions and counts before the effect.
 
-Both current validator results have `storageAuthority:false`. They provide no new project schema, `sgd` resource-build command, MCP tool, selected File owner, writer, or crash recovery. The next unit is integration with actual open/decode operations, baseline, writer, coverage, and sink closure.
+Both validators currently return abstract evidence with `storageAuthority:false` through library APIs, leaving the existing project schemas and `sgd` build/MCP interfaces unchanged. Selected File ownership, actual writers, and crash recovery belong to the remaining open/decode, baseline, coverage, and sink integration work in the roadmap.
 
 Sources: [Resource-protocol implementation](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/resource-protocol.ts), [resource guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/resource-protocol.md), [source/law tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/resource-protocol-laws.test.ts), [outcome tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/resource-outcomes.test.ts), [native trace tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/resource-outcome-backends.test.ts).
