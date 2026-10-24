@@ -1,1 +1,1 @@
-[SGD Wiki 홈](Home) · 소스 기준 `67514ec9be6ac1279f6060c5c33dc74f54557923` (2026-10-24). 생성 owner의 live-state 보장과 실제 storage authority를 구분합니다.
+[한국어 홈](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) · [English home](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English) · Source / 소스 `67514ec9be6ac1279f6060c5c33dc74f54557923` (2026-10-24). Live-state ownership is not storage authority / live-state 소유권과 storage authority는 별개입니다.
