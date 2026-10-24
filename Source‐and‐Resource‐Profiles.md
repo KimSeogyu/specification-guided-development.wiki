@@ -1,5 +1,7 @@
 # 소스와 리소스 프로필
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English)
+
 이 문서는 CLI project v1–v6 바깥의 별도 지원과 그 경계를 설명한다. **소스 분석 보고서, 추상 protocol 검사, 실제 storage authority는 같은 결과가 아니다.**
 
 ## Rust whole-row 분석의 범위
