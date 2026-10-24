@@ -57,3 +57,8 @@ This Wiki describes `main` at **`67514ec9be6ac1279f6060c5c33dc74f54557923`**, da
 The published macOS arm64 `v0.2.0-alpha.1` packages are also distinct from the current source. This source includes the stale-output diagnostics from [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19). It also includes automatic Fit from [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20). These later changes do not modify existing release archives.
 
 Sources: [README](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/README.md), [production goal](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [compiler entry point](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [package version and scripts](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/package.json).
+
+
+## Generated model diagrams
+
+[Open the Pele model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English). These images show stored models. They are not new verification results.
