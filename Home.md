@@ -57,3 +57,8 @@ Specification Guided Development(SGD)는 **TLA+의 규칙을 TypeScript와 Rust�
 `v0.2.0-alpha.1` 공개 macOS arm64 패키지와 현재 소스도 같지 않다. 이후 병합된 [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19)의 stale-output 상세 진단과 [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20)의 자동 Fit은 이 소스 기준에 포함되지만 기존 release archive를 바꾸지 않는다.
 
 근거: [README](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/README.md), [프로덕션 목표](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [컴파일러 진입점](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [패키지 버전과 스크립트](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/package.json).
+
+
+## 실제 모델 그림
+
+[Pele로 생성한 모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)을 확인하세요. 그림은 저장된 모델을 표시하며, 새로운 검증 결과가 아닙니다.
