@@ -2,7 +2,7 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
 
-이 예제는 같은 `phase="New"`에서도 `approved` 값에 따라 `Submit` 가능 여부가 달라지는 모델이다. v1 투영이 아니라 v2 full-state 소유자를 사용한다.
+Approval 예제는 승인 후에만 제출할 수 있는 흐름을 모델링한다. v2 full-state 소유자가 `phase`와 `approved`를 함께 보관하므로, 같은 `phase="New"`에서도 승인 여부에 따라 `Submit`을 허용하거나 거절한다.
 
 ## 준비
 
@@ -18,7 +18,7 @@ export TLA2TOOLS_JAR="$PWD/.runtime/tla2tools.jar"
 npm run build
 ```
 
-`fetch-tlc.mjs`는 명시적으로 고정 JAR을 내려받고 무결성을 확인하는 helper다. 컴파일러 자체는 JAR을 자동 다운로드하지 않는다. 사용자가 이미 가진 JAR을 쓰더라도 controlled profile의 정확한 pin과 일치해야 한다.
+`fetch-tlc.mjs`는 고정된 JAR을 내려받아 무결성을 확인한다. 컴파일러는 준비된 JAR을 입력으로 받으므로, 기존 파일을 사용할 때도 controlled profile의 pin과 일치하는 파일을 지정한다.
 
 ## 모델과 프로젝트
 
@@ -44,7 +44,7 @@ node dist/cli.js visualize --ir .runtime/approval/automaton.json \
   --out .runtime/approval/view
 ```
 
-`.runtime/approval/view/index.html`을 열면 전체 concrete state를 볼 수 있다. 최초 output은 비어 있어야 한다. 애플리케이션 소스를 이 output에 넣지 않는다.
+`.runtime/approval/view/index.html`을 열면 두 변수를 포함한 concrete state를 볼 수 있다. 최초 생성에는 비어 있는 output directory를 사용하고, 애플리케이션 소스는 별도 경로에 둔다.
 
 ## TypeScript 실행
 
@@ -62,7 +62,7 @@ console.log(machine.read());
 JS
 ```
 
-호출자가 `approved=true`를 직접 쓰는 API는 없다. Snapshot을 수정해도 owner의 state를 바꿀 수 없다.
+첫 `Submit`은 기존 상태를 유지한 채 거절되고, `Approve` 후의 `Submit`은 성공한다. `approved`는 owner 내부의 전이로 변경하며, `read()`가 반환하는 snapshot은 독립적인 복사본이다.
 
 ## Rust 연결
 
@@ -95,7 +95,7 @@ node dist/cli.js build --project examples/approval/project.json \
   --jar "$TLA2TOOLS_JAR" --out .runtime/approval --check
 ```
 
-`--check`는 현재 입력으로 다시 검증·생성한 결과와 owned output을 비교하며 managed file을 갱신하지 않는다. 요구사항이 바뀌면 모델·불변식을 먼저 바꾸고, 차이를 검토한 뒤 `--check` 없이 명시적으로 재생성한다. 생성 코드를 직접 수정해 통과시키지 않는다.
+`--check`는 현재 입력을 다시 검증하고 생성한 결과를 기존 owned output과 비교하는 읽기 전용 검사다. 요구사항이 바뀌면 모델과 불변식을 먼저 수정한 뒤 차이를 검토한다. 검토한 변경은 `--check` 없이 재생성하여 반영한다. 이렇게 모델을 원본으로 유지하면 다음 생성에서도 같은 정책을 재현할 수 있다.
 
 다음 단계: [생성 API](Generated%E2%80%90APIs), [프로젝트 스키마](Project%E2%80%90Schema), [검증과 개발](Verification%E2%80%90and%E2%80%90Development).
 
