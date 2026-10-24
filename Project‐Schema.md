@@ -2,7 +2,9 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
 
-프로젝트 JSON은 명세 파일과 code binding을 선택한다. 지원하지 않는 필드는 strict schema에서 거절한다. 전이 규칙 자체를 JSON allowlist로 복제하지 않는다. `spec`, `config`, `application`, 참조 project 경로는 해당 project JSON을 기준으로 해석한다. v5의 source manifest는 application root 기준이다.
+프로젝트 JSON은 사용할 명세 파일, 생성 대상, code binding을 지정한다. 전이 규칙은 TLA+에 두고 JSON에는 모델과 코드의 대응을 기록한다. 각 버전의 strict schema가 필드 구성을 검증한다.
+
+`spec`, `config`, `application`, 참조 project 경로는 해당 project JSON을 기준으로 해석한다. v5의 source manifest는 application root를 기준으로 지정한다.
 
 ## 버전 선택
 
@@ -31,7 +33,7 @@
 }
 ```
 
-dependency binding은 다음처럼 교체한다. 각 projected state를 정확히 한 번 매핑하고, 코드 경로는 checker에 전달한 application root 기준으로 둔다. parent traversal은 허용하지 않는다.
+의존성을 검사하려면 binding을 다음과 같이 교체한다. 각 projected state를 정확히 한 번 매핑하고, 코드 경로는 checker에 전달한 application root 안의 상대 경로로 지정한다. `..`을 통한 parent traversal은 컴파일러가 거절한다.
 
 ```json
 {
@@ -44,7 +46,7 @@ dependency binding은 다음처럼 교체한다. 각 projected state를 정확�
 }
 ```
 
-허용 import edge는 TLA+가 결정한다. 같은 mapped module 안의 import는 허용되며 action 이름은 dependency 판단에 쓰이지 않는다. `parent: {"model":"Architecture","state":"Service"}`는 containment이지 refinement가 아니다.
+TLA+의 edge가 모듈 사이의 허용 import를 결정하며, 같은 mapped module 안의 import는 허용한다. Dependency 판단은 source와 target 모듈을 기준으로 하므로 action 이름과 무관하다. `parent: {"model":"Architecture","state":"Service"}`는 시각화에서 사용할 containment 위치를 지정한다.
 
 ## v3와 v4 입력
 
@@ -58,7 +60,7 @@ Next ==
     \/ Clash(v, provenance)
 ```
 
-v4는 각 action에 전체 binder 목록을 같은 순서로 직접 전달해야 한다. 각 configured domain은 최소 두 개의 서로 다른 untyped model atom을 가져야 한다. Domain끼리 겹치면 안 된다. 같은 domain을 두 binder가 공유하거나 dependent range를 쓰는 것은 지원하지 않는다.
+v4의 action은 전체 binder 목록을 선언 순서대로 직접 받는다. 각 configured domain에는 최소 두 개의 서로 다른 untyped model atom을 넣고, domain 사이의 원소는 서로 분리한다. 컴파일러는 domain 공유와 dependent range를 지원 밖 구성으로 거절한다.
 
 ## v5 행 binding
 
@@ -70,7 +72,7 @@ v5는 `binding.row.version:1`, `profile:"rust-whole-row-v1"`를 사용한다.
 - `model.payloadInput`, `model.provenanceInput`: v4 모델의 두 입력
 - `model.pairs`: 정확히 두 개의 `{name,payload,provenance}` complete-row 상태 역할
 
-입력과 old-state에서 payload/provenance를 따로 가져와 한 행으로 섞는 업데이트는 거절한다. `outcomes` 매핑은 없다. 생성 결과는 원래 TLA+ action ID를 보존한다. 실제 전체 설정은 [row-owned guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/row-owned.md), 스키마는 [row-binding-types.ts](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/row-binding-types.ts)를 기준으로 한다.
+행 업데이트는 payload와 provenance를 같은 incoming row 또는 같은 old-state row에서 함께 가져온다. 출처를 섞으면 binding 검증이 실패한다. 생성 결과는 원래 TLA+ action ID를 사용하므로 별도의 `outcomes` 매핑은 schema에 포함하지 않는다. 실제 전체 설정은 [row-owned guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/row-owned.md), 스키마는 [row-binding-types.ts](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/row-binding-types.ts)를 기준으로 한다.
 
 ## v6 조합
 
@@ -90,14 +92,14 @@ v5는 `binding.row.version:1`, `profile:"rust-whole-row-v1"`를 사용한다.
 }
 ```
 
-row는 같은 application을 가리키는 v5여야 한다. control은 v2여야 한다. family는 별도의 literal TLA definition이며 행별 key, symbol, time, dataset 어휘를 선언한다. 현재 calendar는 `utc-micros-nonnegative-day-v1`이다. 구체 제약은 [행과 파티션 소유권](Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership)에 설명한다.
+row에는 같은 application을 가리키는 v5 프로젝트를, control에는 v2 프로젝트를 지정한다. 별도의 literal TLA definition에서 family별 key, symbol, time, dataset 어휘를 선언한다. 현재 calendar는 `utc-micros-nonnegative-day-v1`이다. 구체 제약은 [행과 파티션 소유권](Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership)에 설명한다.
 
-## 프로젝트 버전과 IR 버전은 다르다
+## 프로젝트와 IR의 버전 대응
 
 - v1 프로젝트의 projected automaton은 `version:1`이다.
 - v2의 graph도 `version:1`이지만 `kind:"exact-finite"`로 구분한다.
 - v3 프로젝트는 symbolic IR v1, v4/v5는 symbolic IR v2를 쓴다.
-- mixed opaque/finite input은 library lowering의 `profile:"protocol"`과 symbolic IR v3다. **프로젝트 v7이 아니다.**
+- mixed opaque/finite input은 library lowering의 `profile:"protocol"`로 생성하는 symbolic IR v3다. 지원 프로젝트 버전은 v1–v6으로 유지된다.
 - v6는 row symbolic relation과 finite control을 묶은 partition plan이다.
 
 근거: [v1 schema](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/types.ts), [v2 schema](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/finite-types.ts), [symbolic schema](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/symbolic-types.ts), [v5 schema](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/row-binding-types.ts), [v6 schema](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/partition-types.ts), [버전 분기](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts).
