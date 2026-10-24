@@ -2,9 +2,9 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English)
 
-Specification Guided Development (SGD) **connects TLA+ rules to generated state owners and source checks in TypeScript and Rust**. Executable profiles do more than compare declarations with the specification. They keep protected state private. The application can change that state only through the permitted API. It cannot directly construct or change that state.
+Specification Guided Development (SGD) **connects behavior rules in TLA+ to TypeScript and Rust implementations**. The toolchain checks models within its supported profiles, then generates state owners and source checks. Application code uses the generated interface to change protected state.
 
-The current implementation does not remove every invalid application path. SGD provides generated live objects and closed data folds. Work remains to control actual file loading, writers, restarts, and all source paths. Hashes and freshness checks help maintain these boundaries. They do not, by themselves, provide state ownership or storage authority.
+Executable profiles keep that state inside generated owners, which select transitions from the current state and input. The row and partition profiles extend this mechanism to native Rust Facts and batches of complete rows.
 
 ## Reading guide
 
@@ -28,14 +28,14 @@ The current implementation does not remove every invalid application path. SGD p
 | Binding | Data that maps model names to code locations or types. |
 | Profile | A supported set of model constructs, source constructs, and guarantees. |
 | IR | An intermediate representation that the compiler uses between stages. |
-| Transition receipt | An observation of a proposed or completed transition. It does not provide permission to write a file. |
+| Transition receipt | An observation of a proposed or completed transition. |
 | Provenance | Information about origin. It can describe source files, tools, or metadata that accompanies a row. |
 | Fold | A generated operation that processes baseline rows and incoming rows. |
 | Oracle | An independent comparison that calls the original TLA+ actions. |
 | Orbit | States that differ only through the renaming of opaque atoms. |
 | Erasure | A mapping from a concrete model to an abstract model that retains the required behavior. |
 | Freshness check | A comparison between stored output and new stable artifacts from the current inputs. |
-| Storage authority | Control over loading and changing an actual resource. An unbound report does not provide this control. |
+| Storage authority | Control over loading and changing an actual resource. |
 
 ## Supported profiles
 
@@ -48,17 +48,17 @@ The current implementation does not remove every invalid application path. SGD p
 | v5 `row-owned` | Complete actual Rust Fact rows | Audited Eq, getters, metadata, and a v4 relation | Sealed Rust row owner / authenticated TS DTO |
 | v6 `partition-fold` | Closed collection fold | v5 rows + v2 control + literal family metadata | A single-consumption **unbound** report |
 
-Separate library/helper APIs support mixed opaque/finite inputs, abstract resource protocols, closed Rust source scope, and native codec recipes. These APIs do not provide a new project version or a complete storage API.
+Library and helper APIs support mixed opaque/finite inputs, abstract resource protocols, closed Rust source scope, and native codec recipes. These APIs operate separately from project versions v1–v6. The [roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English) describes integration work for loading, writers, restarts, and complete source coverage.
 
 ## Source baseline and versions
 
 This Wiki describes `main` at **`67514ec9be6ac1279f6060c5c33dc74f54557923`**, dated 2026-10-24. Every source link identifies that exact SHA. Project JSON versions (v1–v6), symbolic IR versions (v1–v3), and the npm/plugin version (`0.2.0-alpha.1`) are separate version sequences.
 
-The published macOS arm64 `v0.2.0-alpha.1` packages are also distinct from the current source. This source includes the stale-output diagnostics from [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19). It also includes automatic Fit from [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20). These later changes do not modify existing release archives.
+Since the macOS arm64 `v0.2.0-alpha.1` release, the source has added stale-output diagnostics in [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19). It has also added automatic Fit in [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20). This guide includes both changes; installed archives retain the behavior of their release.
 
 Sources: [README](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/README.md), [production goal](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [compiler entry point](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [package version and scripts](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/package.json).
 
 
 ## Generated model diagrams
 
-[Open the Pele model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English). These images show stored models. They are not new verification results.
+The [Pele model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English) show the committed Architecture and Order examples. Each diagram identifies its model and source revision.
