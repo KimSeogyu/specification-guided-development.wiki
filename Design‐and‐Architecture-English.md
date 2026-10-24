@@ -2,11 +2,11 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English)
 
-## Reduce paths that can change state without authority
+## Connect model rules to state ownership
 
-SGD keeps policy in TLA+. A binding records how model names correspond to code locations and types. A binding must not repeat permitted transitions, arbitrary Same/Clash classifications, or equality callbacks. These additions would create a second policy. That policy could differ from the model.
+SGD keeps behavior rules in TLA+ and uses bindings to connect model names to code locations and types. The compiler derives transitions and Same/Clash decisions from the model, keeping the binding free of a separate transition table or equality callback.
 
-Executable profiles own state inside generated code. They decide if a transition is permitted from the actual current state and input. Developers choose implementation techniques, but cannot inject arbitrary protected state through the public API. V1 instead performs checks on explicit declarations or imports. If the application removes a declaration, v1 does not retain runtime protection. Keep these profiles separate.
+Executable profiles evaluate actual inputs against the current state held inside generated code. Developers build their data structures and processing flow around that interface. V1 serves a different purpose: it checks explicit transition declarations and imports. Runtime state protection requires an executable owner.
 
 ## Pipeline
 
@@ -27,7 +27,7 @@ The same IR → Pele graphs, transition tables, offline HTML
 Application integration → native typechecks/tests/CI → the next requirement change
 ```
 
-From v3 onward, SGD does not guess generic input rules from DOT. The pinned TLC DOT does not preserve action arguments. Thus, the compiler lowers original actions from SANY semantic information. An independent oracle calls the original TLA+ actions and compares every configured reachable state/input combination. Orbit checking separately explores equality classes of retained and fresh atoms within the accepted equality/copy grammar.
+From v3 onward, SGD derives input rules from SANY semantic information, preserving action arguments that the pinned TLC DOT omits. An independent oracle calls the original TLA+ actions for every configured reachable state/input combination. Orbit checking complements that comparison by exploring retained and fresh atom classes within the supported equality/copy grammar.
 
 ## Source map
 
@@ -49,18 +49,20 @@ From v3 onward, SGD does not guess generic input rules from DOT. The pinned TLC 
 
 ## Verification and ownership have different jobs
 
-- **TLC** performs model checks under the selected finite configuration. It does not add requirements that the model omitted.
-- **Schemas and lowering** reject unsupported expressions and ambiguity. Unknown constructs do not become permitted transitions.
-- **Generated owners** keep their own live state private. Rejected inputs change neither state nor revision.
+- **TLC** checks the authored model under the selected finite configuration. Model review establishes whether it includes the required behavior.
+- **Schemas and lowering** validate the supported grammar and execution choices, rejecting unsupported expressions and ambiguous transitions.
+- **Generated owners** keep live state private and apply permitted transitions. Rejection preserves the previous state and revision.
 - **Rust type boundaries** prevent direct construction or modification of private state. Sealed bounds restrict the accepted types. The contract requires safe callers.
-- **TypeScript runtime boundaries** use closures, frozen values, and module-local authentication. Structural types alone do not establish object provenance.
-- **Source checks and freshness** connect analyzed inputs to generated output. Equal hashes do not confer semantic equivalence or writer authority.
+- **TypeScript runtime boundaries** protect state with closures and frozen values. Module-local authentication establishes the origin of owners and rows.
+- **Source checks and freshness** compare analyzed inputs, generated output, and verification records to identify changes that require regeneration.
 - **Native tests** examine actual integration, encoding, state after rejection, effects, and other boundaries outside the model.
 
 ## Reading the graphs
 
-A v1 projected edge means **at least one** concrete transition allowed that projected edge. It does not establish that the projection retained guards such as `approved` or a balance constraint. V2 retains every supported variable. Symbolic orbit labels such as `a0` are state-local representatives, not global object IDs.
+A v1 projected edge records **at least one** permitted concrete transition. Use v2 when the contract must retain discarded guards such as `approved` or a balance constraint: v2 preserves every supported variable. Symbolic orbit labels such as `a0` represent opaque atoms within each state; their correspondence can change between states.
 
-Dashed containment links in Pele show placement, not refinement. A yellow dashed transition card is a self-loop annotation, not an additional model state. Every observation and the original transition table remain present. The current main viewer automatically fits the available width on first display and resize. It retains manual zoom for each view. Select Fit to return to automatic sizing.
+Pele uses dashed containment links for model placement and yellow dashed cards for self-loop observations. Count the actual state nodes when reading the graph. A separate erasure check establishes the supported relation between models.
+
+The viewer retains every observation and the original transition table. It fits the available width on first display and resize, while retaining manual zoom for each view. Select Fit to restore automatic sizing.
 
 Sources: [development method](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/development-method.md), [compiler](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [symbolic lowering](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/symbolic-lower.ts), [oracle](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/symbolic-witness.ts), [Pele implementation](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/visualize.ts), [viewer regression tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/visualize-controls.test.ts).
