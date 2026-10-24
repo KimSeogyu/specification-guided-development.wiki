@@ -4,7 +4,7 @@
 
 ## CLI and MCP
 
-Use `node dist/cli.js` in a source checkout. Use `sgd` for the installed CLI.
+SGD exposes the same compiler through CLI and MCP interfaces. Use `node dist/cli.js` in a source checkout, or `sgd` for the installed CLI.
 
 | Command | Required arguments | Meaning |
 | --- | --- | --- |
@@ -16,9 +16,11 @@ Use `node dist/cli.js` in a source checkout. Use `sgd` for the installed CLI.
 | `refine` | `--abstract --concrete --binding --out` | Check erasure between supplied symbolic IRs; optional `--check` |
 | `mcp` | None | Run the stdio server |
 
-The MCP tools are `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_visualize`, and `sgd_refine`. Supply absolute paths because the server may run from a cache. `sgd_visualize.ir` is an array. **MCP `sgd_refine` returns a read-only result without `out/check`.** The CLI's `refine` writes the managed file `refinement.json`. Keep the two interfaces separate.
+MCP exposes `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_visualize`, and `sgd_refine`. Supply absolute paths because the server can run from a cache. Pass an array of paths to `sgd_visualize.ir`.
 
-`model` does not complete authority validation. Model-only v3–v5 does not perform orbit checks, the input oracle, or Rust row binding. To inspect a v6 composition, run `model` on its referenced row project. Run `model` separately on its control project. `compile --dot` rejects v2–v6 with `TLC206`.
+Refine handles results differently in each interface: **MCP `sgd_refine` returns a read-only result without `out/check`**. CLI `refine` writes the managed file `refinement.json`.
+
+Use `model` to produce IR for inspection. For v3–v5 executable authority, use `build` to include orbit checks, the input oracle, and applicable Rust row binding. Inspect a v6 composition by running `model` on its row and control projects separately. The imported-DOT command `compile --dot` serves v1 diagnostics and returns `TLC206` for v2–v6 requests.
 
 ## Main generated artifacts
 
@@ -36,13 +38,13 @@ The MCP tools are `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_v
 | `typescript/`, `rust/` | The selected profile's checker or owner |
 | `.sgd-generated.json` | The compiler-owned output inventory |
 
-Not every profile generates every file listed above. Visualization separately produces `index.html`, `structure.svg`, `structure.mmd`, and `models.json`. Keep generated source output separate from view output. This separation makes their purposes easier to identify.
+The selected profile determines which files the compiler generates. Visualization separately produces `index.html`, `structure.svg`, `structure.mmd`, and `models.json`. Separate source and view output directories let you manage regeneration and documentation rendering independently.
 
 ## Safe regeneration
 
-Use an empty directory for the first generation. The compiler refuses a nonempty unmanaged directory. It also refuses to overwrite an existing file that the previous inventory does not own. Regeneration updates owned files. It removes owned files that are no longer necessary. This removal includes checkers after a target removal or a change to model-only output. This inventory is not a list of application files to check.
+Use an empty directory for the first generation. Afterward, `.sgd-generated.json` identifies owned files, and the compiler protects existing files outside that inventory and nonempty unmanaged directories. Regeneration updates owned files and removes obsolete checkers after target removal or a switch to model-only output. Supply application files to the checker separately from this output inventory.
 
-`--check` compares exact generated-source bytes and stable artifact/receipt fields. It does not compare all bytes of TLC logs or the variable fields of execution receipts. An input change can leave the generated-source bytes unchanged. A change in other stable evidence must still fail the check.
+`--check` compares exact generated-source bytes and stable artifact/receipt fields, excluding TLC logs and execution-specific receipt fields. It therefore reports a change in stable evidence even when generated-source bytes remain identical.
 
 ## Detailed TLC104 diagnostics
 
@@ -57,17 +59,15 @@ Current main includes the `sgd-stale-output-v1` diagnostic from [#19](https://gi
 
 The CLI writes a JSON error and optional `diagnostic` to stderr. It exits with code 2. MCP retains its JSON text error and `isError:true`. `dist/compiler.js` exports `StaleOutputError` and `StaleOutputDiagnosticSchema` for library consumers.
 
-If a previous receipt is invalid or missing, the diagnostic reports `previous-unavailable`. It does not guess the source inventory. Recorded paths are labels. The diagnostic does not open those paths to read new source.
+An invalid or missing previous receipt produces `previous-unavailable`. The diagnostic compares path labels recorded in known artifacts without opening files at those paths.
 
-Equal bytes in generated source do not establish semantic equivalence. They also do not permit a receipt-only refresh. A failed check does not update output.
+Review all artifact differences before applying changes through normal generation. This process keeps sources, bindings, and receipts aligned. Read-only `--check` preserves existing output while you review the result.
 
 ## Recover interrupted generation
 
-The compiler uses an exclusive lease in `.sgd-output.lock` to control cooperating generators. It records before/after bytes in `.sgd-transaction.json` for interruption recovery.
+An exclusive lease in `.sgd-output.lock` coordinates generators, while `.sgd-transaction.json` records before/after bytes for interruption recovery. On Linux/macOS, normal generation verifies host, boot, PID namespace, and process start identity before recovering an inactive owner's work.
 
-On Linux/macOS, normal generation checks host, boot, PID namespace, and process start identity. Recovery can proceed only when those checks confirm that the previous owner is inactive.
-
-`--check` does not replay a journal. Do not delete a lock just because it is old. Manual inspection is necessary for these conditions:
+Normal generation performs recovery; `--check` reports incomplete transactions. Use process identity, rather than lock age, to decide whether recovery is safe. Inspect these conditions manually:
 
 - Edited bytes
 - Symlinks
@@ -76,9 +76,9 @@ On Linux/macOS, normal generation checks host, boot, PID namespace, and process 
 - A different host or boot
 - An unsupported platform
 
-If you cannot verify the state, use a separate output directory. Keep the existing material.
+If the state remains uncertain, preserve the existing material and use a separate output directory.
 
-This is a process-termination recovery contract on a trusted local filesystem. The compiler does not publish all files as one atomic snapshot. The contract does not establish power-loss durability. It does not establish recovery of application data.
+Recovery covers terminated cooperating generators on a trusted local filesystem, with publication performed one file at a time. Whole-output atomicity, power-loss durability, and application-data recovery require separate designs.
 
 ## Common failures
 
@@ -94,8 +94,8 @@ This is a process-termination recovery contract on a trusted local filesystem. T
 | `TLC308` | An unsupported target/body/effect in closed source scope |
 | `TLC309` | Codec mappings, constructors, or captured input closure |
 
-The generated v1 checker uses exit code 0 for a pass. It uses code 1 for a violation. It uses code 2 for invalid input or source syntax. The compiler CLI separately uses exit code 2 for errors.
+The generated v1 checker distinguishes pass (0), violation (1), and invalid input or source syntax (2). The compiler CLI uses exit code 2 for errors.
 
-Do not use `context canceled` during shutdown of the native TS API as the only result indicator. Read the JSON diagnostics. Read the exit status. If parser dependencies are missing, install the dependencies from the generated `typescript/package.json`.
+Read JSON diagnostics and exit status for the final result; the native TS API can print `context canceled` during shutdown. If parser dependencies are missing, install those declared in the generated `typescript/package.json`.
 
 Sources: [CLI](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/cli.ts), [MCP](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/mcp.ts), [managed output](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/managed-output.ts), [stale diagnostics](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/output-check.ts), [recovery contract](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/managed-output.md), [output tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/output-check.test.ts), [recovery tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/output-recovery.test.ts).
