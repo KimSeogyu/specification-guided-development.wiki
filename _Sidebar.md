@@ -11,7 +11,7 @@
 - [출력과 문제 해결](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting) / [Output and troubleshooting](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting-English)
 - [보장과 로드맵](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees) / [Guarantees and roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English)
 
+- [모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations) / [Model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English)
+
 [Source / 소스 기준](https://github.com/KimSeogyu/specification-guided-development/tree/67514ec9be6ac1279f6060c5c33dc74f54557923)
 
-
-[Pele 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations) · [Pele diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English)
