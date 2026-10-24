@@ -1,5 +1,7 @@
 # 검증과 개발
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English)
+
 ## 변경의 기본 순서
 
 1. **경계를 먼저 쓴다.** 보호할 상태, 실제 owner, 입력 provenance, 허용 effect, 제외하는 code path를 정한다.
