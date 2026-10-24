@@ -10,6 +10,7 @@ Executable profiles keep that state inside generated owners, which select transi
 
 | Goal | Documentation |
 | --- | --- |
+| Select a native package and check for updates | [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) |
 | Go from a model to an executable API in approximately ten minutes | [Quickstart](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English) |
 | Understand the design and the checks at each compiler stage | [Design and architecture](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English) |
 | Select a version and JSON configuration | [Project schema](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English) |
@@ -50,13 +51,15 @@ Executable profiles keep that state inside generated owners, which select transi
 
 Library and helper APIs support mixed opaque/finite inputs, abstract resource protocols, closed Rust source scope, and native codec recipes. These APIs operate separately from project versions v1–v6. The [roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English) describes integration work for loading, writers, restarts, and complete source coverage.
 
-## Source baseline and versions
+## Source baseline and releases
 
-This Wiki describes `main` at **`67514ec9be6ac1279f6060c5c33dc74f54557923`**, dated 2026-10-24. Every source link identifies that exact SHA. Project JSON versions (v1–v6), symbolic IR versions (v1–v3), and the npm/plugin version (`0.2.0-alpha.1`) are separate version sequences.
+The compiler-profile guides retain their inspected source baseline **`67514ec9be6ac1279f6060c5c33dc74f54557923`**. Their links and Quickstart checkout remain pinned to that revision. Project JSON versions (v1–v6), symbolic IR versions (v1–v3), and plugin release versions are separate sequences.
 
-Since the macOS arm64 `v0.2.0-alpha.1` release, the source has added stale-output diagnostics in [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19). It has also added automatic Fit in [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20). This guide includes both changes; installed archives retain the behavior of their release.
+The latest release covered here is [**v0.2.0-alpha.3**](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), published on 2026-10-24 at commit **`35bdcce5e5acf8abc9d29dc269e315f728457642`**. It adds a read-only runtime update check and a complete Claude Code ZIP package. See [native plugins and release updates](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) for commands, archive choices, and installation boundaries.
 
-Sources: [README](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/README.md), [production goal](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [compiler entry point](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [package version and scripts](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/package.json).
+Alpha.2 packaged structured stale-output diagnostics and automatic Pele Fit, which the core guides already describe. Alpha.3 leaves those model and rendering components unchanged. Each page identifies the source revision for its subject, while an installed archive retains the behavior of its own release.
+
+Sources: [alpha.3 release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [alpha.2 to alpha.3 changes](https://github.com/KimSeogyu/specification-guided-development/compare/528443351deeb944a308cfca39a1d6e55b3753c8...35bdcce5e5acf8abc9d29dc269e315f728457642), [core compiler baseline](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts).
 
 
 ## Generated model diagrams
