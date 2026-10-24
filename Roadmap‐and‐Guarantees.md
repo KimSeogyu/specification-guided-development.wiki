@@ -2,15 +2,15 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English)
 
-## 가장 중요한 구분
+## 구현 방향
 
-**규칙을 위반한 상태 전이를 소유자 안에 commit할 수 없게 하는 것**과 **애플리케이션의 모든 잘못된 경로가 정적으로 표현 불가능한 것**은 다르다. 현재 SGD는 전자에 대한 제한된 실행 profile을 제공하고, 후자를 위해 실제 source·resource·effect 경계를 이어 가는 중이다.
+SGD의 구현 방향은 **보호할 상태와 데이터를 생성 코드가 소유하고, 허용된 API를 통해서만 다음 상태로 이동하게 하는 것**이다. 현재 실행 profile은 한 live object와 닫힌 데이터 fold에서 이 구조를 제공한다. 애플리케이션의 모든 잘못된 경로를 정적으로 표현 불가능하게 만드는 단계로 나아가려면 실제 source·resource·effect 경계까지 같은 소유 구조로 연결해야 한다.
 
-해시, receipt, checker의 checker를 늘리는 것만으로 그 간격이 사라지지 않는다. 실제 상태·입력·row·fold·resource를 누가 만들고 소유하며, 어떤 API만 다음 권한을 얻는지가 핵심이다. freshness는 그 구조가 원본과 어긋나지 않았는지 확인하는 보조 장치다.
+이때 중심이 되는 것은 상태·입력·행·fold·resource의 생성과 소유 권한이다. 해시와 receipt, freshness 검사는 분석한 원본과 생성물이 계속 일치하는지 확인하는 보조 수단이다. 검사기를 추가하는 것만으로 우회 경로가 닫히지는 않으므로, 각 단계에서는 실제로 다음 권한을 얻는 API와 남아 있는 호출 경로를 함께 확인한다.
 
-## 지금 주장할 수 있는 것
+## 구현된 보장과 적용 범위
 
-| 구현 | 정확한 보장 범위 | 따라오지 않는 보장 |
+| 구현 | 현재 보장 범위 | 별도로 연결할 범위 |
 | --- | --- | --- |
 | v1 진단 | supplied files의 supported 선언/import | actual runtime state와 guard |
 | v2 full owner | 모든 지원 scalar를 유지한 한 live object의 전이 | persistent entity identity, reset 방지 |
@@ -21,33 +21,33 @@
 | codec recipe | selected codec/constructor closure와 captured inputs | 기존 Parquet compatibility, generated File owner |
 | resource protocol | 필요한 source predicate와 추상 accepted/disabled relation | 실제 open/rename·durability·safe retry |
 
-TypeScript는 trusted realm과 변경되지 않은 generated module, Rust는 safe caller와 명시된 toolchain/dependency trust가 전제다. 생성 소스를 악의적으로 교체하거나 global intrinsics를 바꾸는 공격을 실행 owner만으로 막는다는 주장은 하지 않는다.
+실행 보장의 환경 전제는 TypeScript의 trusted realm과 변경되지 않은 generated module, Rust의 safe caller와 명시된 toolchain·dependency trust다. Generated source나 global intrinsics를 악의적으로 바꾸는 상황은 이 계약 밖이며, 배포와 실행 환경에서 별도로 통제해야 한다. Source-scope와 codec의 재확인도 분석 단계 사이의 일반적인 입력 변경을 탐지하는 절차로서, atomic filesystem snapshot을 제공하는 범위까지 확장되지는 않는다.
 
-## 지원하지 않으면 거절한다
+## 지원 문법과 생성 조건
 
-v2는 안정된 scalar kind의 string/Boolean/integer만 지원한다. compound state, model value, parameterized executable action, 여러 initial state, 한 state/action의 서로 다른 successor는 executable generation에 사용할 수 없다. model-only inspection은 일부 nondeterminism을 유지할 수 있다.
+v2의 실행 profile은 모든 reachable state에서 종류가 일정한 string·Boolean·integer를 보존한다. 실행 코드를 생성하려면 초기 상태가 하나이고, 각 state/action에서 successor가 하나로 결정되어야 한다. Compound state, model value, parameterized executable action, 여러 initial state 또는 모호한 successor는 거절한다. 시각화를 위한 model-only 경로에서는 일부 nondeterminism을 그대로 살펴볼 수 있다.
 
-v3/v4는 equality·membership·Boolean guard와 literal/input/old-state copy를 중심으로 하는 제한된 문법이다. 임의 arithmetic/ordering/cardinality, mutable payload, CHOOSE, recursive/operator-valued helper, compound state, 일반 fairness/liveness는 이 profile의 대상이 아니다. 변수와 action case, orbit/input case 수에 제한이 있으며 한계에 도달하면 부분 성공 대신 실패한다.
+v3/v4는 equality·membership·Boolean guard와 literal/input/old-state copy를 표현하는 제한된 문법을 사용한다. 임의 arithmetic·ordering·cardinality, mutable payload, CHOOSE, recursive/operator-valued helper, compound state, 일반 fairness/liveness가 필요하면 다른 모델링이나 profile 확장이 필요하다. 변수·action case·orbit/input case 한계에 도달한 검사는 부분 성공 대신 실패로 끝난다.
 
-현재 일반 symbolic 한계는 root 변수 12개, normalized action case 256개, orbit 10,000개다. product/mixed orbit·oracle·erasure는 250,000 attempted input case 한계도 적용한다. 상세한 grammar와 각 profile의 별도 file/AST 한계는 고정 source reference에서 확인한다.
+현재 symbolic 한계는 root 변수 12개, normalized action case 256개, orbit 10,000개다. Product/mixed orbit·oracle·erasure에는 250,000 attempted input case 한계도 적용한다. 자세한 문법과 profile별 file/AST 한계는 고정된 source reference에서 확인한다.
 
-## 모델과 구현을 섞어 과장하지 않기
+## 검증 결과를 읽는 기준
 
-- TLC의 두 atom finite instance와 equality/copy orbit argument는 다른 증거다.
-- Orbit argument·differential tests는 compiler에 대한 machine-checked correctness proof가 아니다.
-- `refine`은 supplied IR의 initial/full projected state, enabled/disabled input과 action 분류를 검사한다. 원래 source/TLC provenance나 actual application adapter는 따로 필요하다.
-- `parent` containment와 그림의 점선은 refinement가 아니다.
-- `prepare`는 소유자의 atomic state commit 준비이지 DB/file transaction이 아니다.
-- 성공한 no-change action은 관찰이며 revision을 올린다. state stutter를 observation 부재로 지우지 않는다.
-- 실패한 Write 뒤의 결과 불명은 unchanged bytes가 아니다. 기록된 `Replaced`도 power-loss durability가 아니다.
+검증 결과는 다음과 같이 역할을 나눠 읽는다.
 
-## 프로덕션 목표의 현재 위치
+- **유한 모델과 symbolic 관계:** TLC의 두 atom finite instance는 구성된 모델을 확인하고, equality/copy orbit 검사는 지원 문법의 동등한 입력 경우를 다룬다. Orbit argument와 differential tests는 compiler의 machine-checked correctness proof와 구분한다.
+- **모델 사이의 관계:** `refine`은 supplied IR의 initial/full projected state, enabled/disabled input, action 분류를 비교한다. 원래 source/TLC provenance와 실제 application adapter는 각 단계의 evidence로 연결한다. `parent`와 점선 containment는 모델 배치를 나타내며 refinement 관계는 별도로 검사한다.
+- **실행과 관찰:** `prepare`는 소유자의 상태를 atomic하게 commit하기 위한 준비다. DB/file transaction은 통합 계층의 계약으로 다룬다. 성공한 no-change action도 관찰로 남고 revision을 증가시키므로 state stutter를 생략하지 않는다.
+- **컬렉션과 저장소:** v6 finite controller는 관찰·종료·소비 관계를 다루고, map·batch·count의 구현은 generated runtime과 native tests로 확인한다. 임의 크기 컬렉션 전체에 대한 수학적 증명, 실제 loaded file과 writer의 권한은 별도 범위다.
+- **실패한 외부 작업:** Write 결과가 불명확하면 unchanged bytes나 safe retry를 가정할 수 없다. `Replaced`는 성공 관찰을 기록하지만 power-loss durability는 추가 계약이 필요하다.
 
-고정 SHA의 최신 [production-goal](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md)은 Parangsae main에서 네 collector Fact의 v6 fold와 required source/model verifier가 통합되었고, SDK dependency maintenance cycle을 수행했다고 기록한다. 이는 SDK 안의 예제만 있는 단계보다 진전된 상태다. 이 Wiki는 그 기록을 설명하며 Parangsae의 live collector·stored data·trading readiness를 새로 검증했다고 주장하지 않는다.
+## 프로덕션 통합 현황
 
-같은 기록은 실제 physical path, loading, writer/log dispatch가 여전히 unbound application code임을 명시한다. 다음 경계는 selected dataset/symbol/day와 baseline의 실제 origin, private native resource identity, static codec/writer ownership, coverage-before-write, 추가 target·alias·alternative sink의 폐쇄다.
+고정 SHA의 최신 [production-goal](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md)에는 Parangsae main의 네 collector Fact에 v6 fold와 required source/model verifier를 통합하고 SDK dependency maintenance cycle을 수행한 기록이 있다. SDK 예제에서 실제 애플리케이션 통합으로 진전한 단계다. Live collector 운영, stored data, trading readiness는 별도의 운영 검증 대상으로 관리한다.
 
-## 완료되지 않은 항목
+현재 physical path, loading, writer/log dispatch는 일반 애플리케이션 코드에 남아 있다. 다음 구현은 selected dataset/symbol/day와 baseline의 실제 출처를 private native resource identity에 묶고, static codec/writer ownership과 coverage-before-write를 연결하는 단계다. 추가 target·alias·alternative sink를 통해 이 경계를 우회하는 경로도 함께 닫아야 한다.
+
+## 다음 구현 단계
 
 1. Actual selected File open/decode와 baseline을 생성 권한에 결합
 2. Unbound fold를 실제 replacement·diagnostic·coverage와 연결하고 우회 writer/sink 제한
@@ -56,12 +56,12 @@ v3/v4는 equality·membership·Boolean guard와 literal/input/old-state copy를 
 5. 실제 Parangsae feature 추가, requirement change, defect fix를 반복한 지속 가능한 유지보수
 6. Installed Codex의 완전한 개발 loop와 기존 Desktop activation 확인 등 남은 host acceptance
 
-Installed Claude의 staged finite-model workflow와 양쪽 plugin의 설치·MCP evidence는 있지만, 기록에는 import/source-profile repair와 실패한 시도도 남아 있다. 이를 single-pass reliability 또는 전체 application adoption으로 바꾸어 말하지 않는다.
+Installed Claude의 단계별 finite-model workflow와 양쪽 plugin의 설치·MCP 실행 기록은 확보되어 있다. 동시에 import/source-profile 수정과 실패한 시도도 기록되어 있어, 이 증거는 개입을 포함한 현재 workflow의 상태를 보여 준다. 한 번에 안정적으로 완료되는 개발 경험과 지속 가능한 전체 application adoption은 남은 유지보수 시나리오를 통해 평가한다.
 
 ## 문서를 갱신할 때
 
-최신 `production-goal.md`, 실제 schema·generator·test를 우선한다. `implementation-plan.md`는 초기 prototype 기록이며 `production-plan.md`, 일부 profile guide의 pending integration 문구는 이전 milestone의 맥락을 포함한다. 현재 v6 구현을 “아직 fold가 없다”로 되돌리거나 추상 resource 지원을 “저장 권한 완성”으로 앞당기지 않는다.
+문서를 갱신할 때는 최신 `production-goal.md`와 실제 schema·generator·test를 기준으로 현재 상태를 확인한다. `implementation-plan.md`는 초기 prototype 기록이며, `production-plan.md`와 일부 profile guide에는 이전 milestone의 pending integration 표현이 남아 있다. 이 이력을 구분하면 이미 구현된 v6 fold와 아직 진행 중인 실제 storage authority를 일관되게 설명할 수 있다.
 
-각 업데이트에서 source SHA, 실제 release 범위, 실행한 검사와 읽기만 한 증거를 함께 갱신한다. 전체 재검증 없이 이전 CI 성공을 새 commit의 성공으로 쓰지 않는다.
+업데이트에는 source SHA, 실제 release 범위, 직접 실행한 검사와 읽기만 한 증거를 함께 기록한다. CI 결과도 해당 commit에 연결하여, 이전 성공 기록과 새 버전의 검증 상태를 구분한다.
 
 근거: [현 목표](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [finite 계약](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/finite-owned.md), [symbolic 계약](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/symbolic-owned.md), [product 계약](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/product-inputs.md), [partition design](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/partition-authority-design.md), [native pilot](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/native-parangsae-pilot.md), [검증 이력](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/verification.md).
