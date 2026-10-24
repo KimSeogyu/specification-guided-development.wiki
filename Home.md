@@ -10,6 +10,7 @@ Specification Guided Development(SGD)는 **TLA+로 정의한 동작 규칙을 Ty
 
 | 목적 | 문서 |
 | --- | --- |
+| 네이티브 패키지 선택과 업데이트 확인 | [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) |
 | 10분 안에 모델에서 실행 API까지 확인 | [빠른 시작](Quickstart) |
 | 왜 이런 구조인지, 컴파일러가 어디서 무엇을 검사하는지 | [설계와 아키텍처](Design%E2%80%90and%E2%80%90Architecture) |
 | 사용할 버전과 JSON 설정 선택 | [프로젝트 스키마](Project%E2%80%90Schema) |
@@ -50,13 +51,15 @@ Specification Guided Development(SGD)는 **TLA+로 정의한 동작 규칙을 Ty
 
 Library와 helper는 mixed opaque/finite input, 추상 resource protocol, closed Rust source scope, native codec recipe를 제공한다. 이 기능은 프로젝트 v1–v6과 별도의 API로 사용한다. 실제 로딩·writer·재시작과 전체 소스 경로의 통합 계획은 [보장과 로드맵](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees)에 정리했다.
 
-## 기준과 버전
+## 기준과 릴리즈
 
-이 Wiki는 `main`의 **`67514ec9be6ac1279f6060c5c33dc74f54557923`**, 2026-10-24 기준이다. 모든 소스 링크를 이 SHA에 고정했다. 프로젝트 JSON 버전(v1–v6), symbolic IR 버전(v1–v3), npm/플러그인 버전(`0.2.0-alpha.1`)은 서로 다른 번호다.
+Compiler profile 가이드는 확인한 소스 **`67514ec9be6ac1279f6060c5c33dc74f54557923`**를 기준으로 유지한다. 해당 문서의 링크와 빠른 시작의 checkout도 이 버전에 고정한다. 프로젝트 JSON 버전(v1–v6), symbolic IR 버전(v1–v3), 플러그인 릴리즈 버전은 별도의 번호다.
 
-공개 macOS arm64 패키지 `v0.2.0-alpha.1` 이후 소스에는 [#19](https://github.com/KimSeogyu/specification-guided-development/pull/19)의 stale-output 상세 진단과 [#20](https://github.com/KimSeogyu/specification-guided-development/pull/20)의 자동 Fit이 추가되었다. 이 문서는 해당 소스까지 다루며, 배포된 archive의 동작은 설치한 release를 기준으로 확인한다.
+이 Wiki가 다루는 최신 릴리즈는 2026-10-24에 공개된 [**v0.2.0-alpha.3**](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3)이며, 커밋은 **`35bdcce5e5acf8abc9d29dc269e315f728457642`**다. 읽기 전용 런타임 업데이트 확인과 완전한 Claude Code ZIP 패키지가 추가되었다. 명령, archive 선택, 설치 경계는 [네이티브 플러그인과 릴리즈 갱신](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 정리했다.
 
-근거: [README](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/README.md), [프로덕션 목표](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/production-goal.md), [컴파일러 진입점](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts), [패키지 버전과 스크립트](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/package.json).
+Alpha.2에는 기존 가이드에서 설명한 구조화된 stale-output 진단과 Pele 자동 Fit이 포함되었다. Alpha.3에서는 해당 모델·렌더링 구성 요소가 바뀌지 않았다. 각 문서는 주제별 소스 버전을 명시하며, 설치한 archive의 동작은 해당 릴리즈를 기준으로 확인한다.
+
+근거: [alpha.3 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [alpha.2부터 alpha.3까지의 변경](https://github.com/KimSeogyu/specification-guided-development/compare/528443351deeb944a308cfca39a1d6e55b3753c8...35bdcce5e5acf8abc9d29dc269e315f728457642), [core compiler 기준](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts).
 
 
 ## 실제 모델 그림
