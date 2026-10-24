@@ -1,5 +1,7 @@
 # 프로젝트 스키마
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
+
 프로젝트 JSON은 명세 파일과 code binding을 선택한다. 지원하지 않는 필드는 strict schema에서 거절한다. 전이 규칙 자체를 JSON allowlist로 복제하지 않는다. `spec`, `config`, `application`, 참조 project 경로는 해당 project JSON을 기준으로 해석한다. v5의 source manifest는 application root 기준이다.
 
 ## 버전 선택
@@ -56,7 +58,7 @@ Next ==
     \/ Clash(v, provenance)
 ```
 
-v4는 각 action에 전체 binder 목록을 같은 순서로 직접 전달해야 한다. 각 configured domain은 최소 두 개의 서로 다른 untyped model atom을 가져야 하며 domain끼리 겹치면 안 된다. 같은 domain을 두 binder가 공유하거나 dependent range를 쓰는 것은 지원하지 않는다.
+v4는 각 action에 전체 binder 목록을 같은 순서로 직접 전달해야 한다. 각 configured domain은 최소 두 개의 서로 다른 untyped model atom을 가져야 한다. Domain끼리 겹치면 안 된다. 같은 domain을 두 binder가 공유하거나 dependent range를 쓰는 것은 지원하지 않는다.
 
 ## v5 행 binding
 
@@ -88,7 +90,7 @@ v5는 `binding.row.version:1`, `profile:"rust-whole-row-v1"`를 사용한다.
 }
 ```
 
-row는 같은 application을 가리키는 v5, control은 v2여야 한다. family는 별도의 literal TLA definition이며 행별 key, symbol, time, dataset 어휘를 선언한다. 현재 calendar는 `utc-micros-nonnegative-day-v1`이다. 구체 제약은 [행과 파티션 소유권](Row-and-Partition-Ownership)에 설명한다.
+row는 같은 application을 가리키는 v5여야 한다. control은 v2여야 한다. family는 별도의 literal TLA definition이며 행별 key, symbol, time, dataset 어휘를 선언한다. 현재 calendar는 `utc-micros-nonnegative-day-v1`이다. 구체 제약은 [행과 파티션 소유권](Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership)에 설명한다.
 
 ## 프로젝트 버전과 IR 버전은 다르다
 
