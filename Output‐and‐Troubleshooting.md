@@ -1,5 +1,7 @@
 # 출력과 문제 해결
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting-English)
+
 ## CLI와 MCP
 
 Source checkout은 `node dist/cli.js`, 설치된 CLI는 `sgd`를 사용한다.
