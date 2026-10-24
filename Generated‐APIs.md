@@ -1,5 +1,7 @@
 # 생성 API
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English)
+
 생성 API의 핵심은 **허용되지 않은 상태를 owner 안에 commit할 공개 경로를 주지 않는 것**이다. 모든 disabled 호출을 타입 수준에서 표현 불가능하게 만드는 per-state typestate는 아니다. 예를 들어 `send('Submit')` 자체는 컴파일될 수 있지만 현재 상태에서 disabled라면 거절되고 state와 revision이 유지된다.
 
 ## v2 유한 상태
@@ -89,6 +91,6 @@ cargo run --manifest-path OUT/rust/Cargo.toml -- \
 
 검사 대상은 명시적으로 전달한 파일과 지원 syntax다. TypeScript internal import는 native TS module resolution을 쓰지만 external package와 unresolved bare package는 내부 boundary 밖이다. Rust는 supported `use`/`mod`를 분석하며 전체 Rust name resolution은 아니다. 로컬 dependency는 `crate`, `self`, `super` qualification을 사용한다. import 규칙은 runtime call order를 증명하지 않는다.
 
-다음: [행과 파티션 소유권](Row-and-Partition-Ownership), [보장과 한계](Roadmap-and-Guarantees).
+다음: [행과 파티션 소유권](Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership), [보장과 한계](Roadmap%E2%80%90and%E2%80%90Guarantees).
 
 근거: [v1 compiler contract](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/compiler.md), [TS checker generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/typescript.ts), [Rust checker generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/rust.ts).
