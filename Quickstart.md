@@ -1,5 +1,7 @@
 # 빠른 시작
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
+
 이 예제는 같은 `phase="New"`에서도 `approved` 값에 따라 `Submit` 가능 여부가 달라지는 모델이다. v1 투영이 아니라 v2 full-state 소유자를 사용한다.
 
 ## 준비
@@ -95,6 +97,6 @@ node dist/cli.js build --project examples/approval/project.json \
 
 `--check`는 현재 입력으로 다시 검증·생성한 결과와 owned output을 비교하며 managed file을 갱신하지 않는다. 요구사항이 바뀌면 모델·불변식을 먼저 바꾸고, 차이를 검토한 뒤 `--check` 없이 명시적으로 재생성한다. 생성 코드를 직접 수정해 통과시키지 않는다.
 
-다음 단계: [생성 API](Generated-APIs), [프로젝트 스키마](Project-Schema), [검증과 개발](Verification-and-Development).
+다음 단계: [생성 API](Generated%E2%80%90APIs), [프로젝트 스키마](Project%E2%80%90Schema), [검증과 개발](Verification%E2%80%90and%E2%80%90Development).
 
 근거: [Approval project](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/examples/approval/project.json), [finite guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/finite-owned.md), [TS generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/owned-typescript.ts), [Rust generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/owned-rust.ts), [TLC helper](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/scripts/fetch-tlc.mjs).
