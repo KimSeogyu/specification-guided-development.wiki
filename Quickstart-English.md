@@ -2,11 +2,11 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
 
-This example uses `approved` to determine whether the model permits `Submit`. The phase can stay at `phase="New"` in both cases. The example uses a v2 full-state owner, not a v1 projection.
+The Approval example models submission after approval. Its v2 full-state owner retains both `phase` and `approved`, so the same `phase="New"` can permit or reject `Submit`.
 
 ## Prerequisites
 
-A source checkout requires Node.js 22 or later. A real TLC run also requires Java and the pinned `tla2tools.jar`. The Rust example requires Cargo. CI uses Node 24 and Java 17. The project pins TypeScript to **exactly 7.0.2**. This pin also applies to its unstable native API.
+Use Node.js 22 or later for the source checkout, with Java and the pinned `tla2tools.jar` for TLC. The Rust example also requires Cargo. CI uses Node 24 and Java 17; TypeScript and its unstable native API use **exactly 7.0.2**.
 
 ```sh
 git clone https://github.com/KimSeogyu/specification-guided-development.git
@@ -18,11 +18,11 @@ export TLA2TOOLS_JAR="$PWD/.runtime/tla2tools.jar"
 npm run build
 ```
 
-The explicit helper `fetch-tlc.mjs` downloads the pinned JAR. The helper also checks its integrity. The compiler itself does not download the JAR automatically. An existing JAR must also match the controlled profile's exact pin.
+The `fetch-tlc.mjs` helper downloads the pinned JAR and verifies its integrity. The compiler accepts that prepared file as input. If you use an existing JAR, select one that matches the controlled profile's exact pin.
 
 ## Model and project
 
-The [actual model](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/examples/approval/Approval.tla) starts with `phase="New", approved=FALSE` in `Init`. `Approve` changes the Boolean. `Submit` moves to `Submitted` only when `approved=TRUE`. `Wait` is a terminal self-loop. The [configuration](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/examples/approval/Approval.cfg) checks `TypeOK` and `ApprovedBeforeSubmission`.
+The [actual model](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/examples/approval/Approval.tla) starts with `phase="New", approved=FALSE` in `Init`. `Approve` changes the Boolean, enabling `Submit` to move to `Submitted`. The `Wait` action then provides a terminal self-loop. The [configuration](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/examples/approval/Approval.cfg) checks `TypeOK` and `ApprovedBeforeSubmission`.
 
 ```json
 {
@@ -44,7 +44,7 @@ node dist/cli.js visualize --ir .runtime/approval/automaton.json \
   --out .runtime/approval/view
 ```
 
-Open `.runtime/approval/view/index.html` to inspect the full concrete states. The output directory must be empty for the first generation. Do not put application source in that output directory.
+Open `.runtime/approval/view/index.html` to inspect the concrete states with both variables. Use an empty output directory for the first generation. Keep application source in a separate location.
 
 ## Run TypeScript
 
@@ -62,11 +62,11 @@ console.log(machine.read());
 JS
 ```
 
-The API does not let a caller directly assign `approved=true`. A change to a snapshot cannot change the owner's state.
+The first `Submit` preserves the current state and returns a rejection; the call after `Approve` succeeds. The owner updates `approved` through its transitions, while `read()` returns an independent snapshot.
 
 ## Integrate Rust
 
-Read the generated `.runtime/approval/rust/README.md` for the actual package name and path-dependency alias. Configure a separate consumer with these values. Configure the `authority` alias for this example. Use the following code in that consumer.
+Read `.runtime/approval/rust/README.md` for the generated package name and path-dependency alias. Configure those values in a separate consumer. The example below uses the alias `authority`.
 
 ```rust
 #![forbid(unsafe_code)]
@@ -82,7 +82,7 @@ fn main() {
 }
 ```
 
-Use the following command to check the Rust crate for the generated owner. Build the consumer separately. Test the consumer separately.
+The following command checks the generated owner crate. Run the consumer's build and tests separately to verify its integration.
 
 ```sh
 cargo check --manifest-path .runtime/approval/rust/Cargo.toml
@@ -95,9 +95,9 @@ node dist/cli.js build --project examples/approval/project.json \
   --jar "$TLA2TOOLS_JAR" --out .runtime/approval --check
 ```
 
-`--check` validates the current inputs again. It generates output from those inputs. Then it compares the result with the owned output. It does not update managed files.
+`--check` repeats validation and generation from current inputs, then compares the result with existing owned output in read-only mode.
 
-When a requirement changes, first update the model and invariants. Review the differences. Explicitly regenerate without `--check`. Do not edit generated code directly to make a check pass.
+For a requirement change, update the model and invariants first. Review the differences before regenerating without `--check`. Keeping the model as the policy source makes later generation reproducible.
 
 Next: [Generated APIs](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English), [Project Schema](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English), [Verification and Development](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English).
 
