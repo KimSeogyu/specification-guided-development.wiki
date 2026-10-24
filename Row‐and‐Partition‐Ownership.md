@@ -1,5 +1,7 @@
 # 행과 파티션 소유권
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership-English)
+
 v3/v4의 immutable identity만으로 실제 Fact의 equality나 metadata 보존이 저절로 증명되지는 않는다. v5는 native row representation과 모델을 연결하고, v6는 여러 행의 결과를 닫힌 fold로 조합한다. 두 단계 모두 **저장소 writer 권한과는 별개**다.
 
 ## v5가 해결하는 문제
