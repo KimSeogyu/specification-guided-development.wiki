@@ -2,19 +2,19 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership-English)
 
-The immutable identities in v3/v4 do not automatically establish actual Fact equality or metadata preservation. V5 connects native row representations to the model. V6 combines results across rows in a closed fold. Both stages are **separate from storage-writer authority**.
+V5 and v6 connect the immutable identities from v3/v4 to actual application data. V5 binds complete Rust Facts, including their equality and metadata, to the model; v6 combines row transitions into a closed fold. The result is an **unbound data report** for use before persistence, with actual file loading and writer authority connected at a separate boundary.
 
 ## The problem v5 addresses
 
-If actual Fact equality excludes `received_ts`, comparing serialized versions of every field changes the contract. Discarding fields that equality omits loses the original receipt time. V5 derives payload identity `q` from supported Rust `PartialEq::eq`. Provenance `p` retains original values that equality omits or normalizes.
+When Fact equality excludes `received_ts`, value equality and original-data preservation need separate representations. Comparing a serialization of every field changes equality, while discarding excluded fields loses the original receipt time. V5 derives payload identity `q` from supported Rust `PartialEq::eq` and retains omitted or normalized original values in provenance `p`.
 
-For admitted types, the intended law is that `q(a)=q(b)` agrees with native Eq. The encoding uses typed, ordered, length-delimited exact bytes. The encoding does not use a hash, `Debug`, Unicode normalization, or conversion through JavaScript Number to define equality. The supported Kline quotient treats only schemas 1 and 2 as one payload class. Provenance retains the original schema.
+For admitted types, the binding is intended to make `q(a)=q(b)` agree with native Eq. It uses exact byte encodings with explicit field types, order, and lengths, rather than hashes, `Debug`, Unicode normalization, or JavaScript Number conversion. The supported Kline quotient, for example, groups only schemas 1 and 2 into one payload class while preserving the original schema in provenance.
 
-The binding must classify every field as payload, provenance, or both. Model updates must also copy a complete incoming row, a complete old row, or both initial sentinels together. Mixing payload and provenance from different origins fails.
+The binding classifies every field as payload, provenance, or both. Each model update must copy a complete incoming row, a complete old row, or both initial sentinels together. The binding check rejects updates that combine payload and provenance from different origins.
 
 ## Rust row owners
 
-Include the generated adapter as a private module in the audited application. Connect the separate primitive authority crate. The example shows the integration inside that private-module boundary.
+Include the generated adapter as a private module in the audited application and connect its separate primitive authority crate. The example shows how code within this boundary supplies a complete row and reads the result.
 
 ```rust
 let mut owner = adapter::FactOwner::<KlineFact>::new();
@@ -24,13 +24,13 @@ let rejected = owner.rejected();
 let snapshot = owner.read();
 ```
 
-`FactOwner<T>` has a sealed bound that admits only the analyzed concrete Facts, not an arbitrary `T: Eq`. The adapter completes encoding, cloning, complete-row selection, and source-action identification before commit. It then commits the primitive preparation for the original owner. Only audited owned-field moves remain after commit.
+`FactOwner<T>` uses a sealed bound restricted to analyzed concrete Facts, preserving the representation and equality established by the adapter rather than accepting arbitrary `T: Eq` implementations. The adapter completes encoding, cloning, complete-row selection, and source-action identification before committing the primitive preparation bound to the original owner. Only audited owned-field moves remain after commit.
 
-`WriteEffect` preserves actual source action IDs. There is no configuration for arbitrarily mapping Same or Clash to another result. Action names alone do not establish business meaning. The model relation and native behavior tests remain necessary.
+`WriteEffect` passes through the original model action IDs. Omitting a separate Same/Clash outcome mapping keeps callers from redefining generated policy; the model relation and native behavior tests establish each action’s business meaning.
 
 ## TypeScript complete-row DTOs
 
-Below, `rawFields` means an object containing **every original representation field** of the corresponding Fact. Check the types from the generated package. Check the actual [native fixture](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/fixtures/rust-codec-recipe/parangsae/crates/collector/src/funding_codec_tests.rs). This is not a runnable example with arbitrarily omitted fields.
+The `rawFields` object below must contain **every original representation field** of the corresponding Fact. Build it from the generated package’s types and the [native fixture](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/fixtures/rust-codec-recipe/parangsae/crates/collector/src/funding_codec_tests.rs). This snippet illustrates API usage; supplying those fields makes it runnable.
 
 ```ts
 const row = createKlineFactRow(rawFields);
@@ -39,19 +39,19 @@ const result = owner.write(row);
 const { stored, rejected, state } = owner.read();
 ```
 
-The row factory throws `TypeError` (`ROW303`) for an invalid representation. It does not return the result union that `write` uses. i64 uses `bigint`, u32 uses an integer Number within range, and enums use admitted variant names. The factory copies exact own data properties into a frozen token. It rejects accessors. An owner accepts only rows authenticated privately for that Fact and module instance. The owner rejects copied, forged, cross-Fact, and foreign-module tokens.
+The row factory validates and copies exact own data properties into a frozen token. It represents i64 as `bigint`, u32 as an integer Number within range, and enums as admitted variant names. Invalid representations or accessors raise `TypeError` (`ROW303`), which callers handle separately from the `write` result union. The owner accepts only tokens authenticated for its Fact and module instance, rejecting copies, forgeries, cross-Fact tokens, and foreign-module tokens.
 
-`write` returns `{ok:true,effect,receipt}` on success and `{ok:false,reason,state}` on failure. The DTO validates the audited representation. It does not implement every constructor precondition of Rust `Symbol::new`, Qty, Amount, or other native types. Distinguish equality/encoding agreement for values admitted by native types from the DTO's broader representation range.
+`write` returns `{ok:true,effect,receipt}` on success or `{ok:false,reason,state}` on failure. DTO validation covers the audited representation, with equality and encoding agreement for values admitted by native types. The DTO representation can be broader than the values accepted by Rust `Symbol::new`, Qty, Amount, and other constructors. Application input validation must also account for those preconditions.
 
 Sources: [v5 TS generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/row-typescript.ts), [v5 Rust generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/row-rust.ts), [row-binding validation](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/row-binding.ts), [native row tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/row-backends.test.ts).
 
 ## v6 closed partition folds
 
-V6 validates the v5 row relation, a v2 finite controller, and separate literal TLA family metadata together. Callers supply no key function, equality relation, controller event, receipt, or writer callback. Generated code delivers the actual observations from private row owners to the private aggregate controller.
+V6 checks the v5 row relation, v2 finite controller, and separate literal TLA family metadata to generate the fold. Private row owners deliver their actual transition observations to the private aggregate controller. Key functions, equality decisions, controller events, receipts, and writer callbacks therefore stay outside the public fold arguments.
 
-Each family's key contains 1–3 distinct, ordered raw i64 payload fields. The symbol is an exact string payload, and time is an exact i64 payload. The supported calendar computes a UTC day index by dividing nonnegative microseconds by `86_400_000_000`. Every baseline and incoming row must have the same exact symbol and day. This checks consistency within the supplied data. It does not bind the data to an actual selected file or dataset.
+Each family key contains one to three distinct raw i64 payload fields in a defined order. Symbol uses an exact string payload, and time uses an exact i64 payload; nonnegative microseconds divided by `86_400_000_000` yield the UTC day index. The fold checks that every baseline and incoming row belongs to the same symbol and day. Resource binding must then connect that data group to the selected file and dataset.
 
-The example shows the Rust API. The native caller handles the report rather than relying on an application-specific `inspect` function.
+Rust consumes the closed fold result once to obtain a report, which the native caller handles by variant. This example shows the branches directly instead of relying on an application-specific `inspect` function.
 
 ```rust
 let closed = adapter::fold_partition(baseline, incoming)?;
@@ -76,7 +76,7 @@ if (!consumed.ok) throw new Error(consumed.reason);
 const report = consumed.value; // kind: Write | Noop | Refused
 ```
 
-TS batch arrays must be dense own-data arrays without holes, accessors, or extra properties. Authentication rejects copied or forged handles and invalid receivers. The handle rejects a second attempt to consume it. Rust's `into_report(self)` consumes the value. Both results are unbound data, not filesystem permissions.
+TypeScript accepts dense own-data arrays without holes, accessors, or extra properties. Private authentication and consumption tracking reject copied or forged handles, invalid receivers, and repeated consumption. Rust expresses the same single-use contract by consuming the value in `into_report(self)`.
 
 ## Aggregation semantics
 
@@ -86,10 +86,10 @@ TS batch arrays must be dense own-data arrays without holes, accessors, or extra
 | `Noop` | The exact original baseline, including order and duplicates |
 | `Refused` | The original baseline, every stored/rejected conflict pair in encounter order, and inserted=0 |
 
-A duplicate baseline key keeps the last owner. Replay does not contribute to incoming counts. Incoming Same and repeated Clash actions count as separate observations even if they leave the state unchanged. Refused retains the complete unchanged count. Provisional insertions do not escape.
+When baseline keys repeat, the last row’s owner wins, but this replay does not contribute to incoming counts. Each incoming Same or repeated Clash remains a separate observation, even when state does not change. A Refused result retains the complete unchanged count and resets inserted to zero, keeping provisional insertions out of the returned result.
 
-Counts use checked u64 arithmetic. TS represents them as bigint. A TS group is `{symbol,dayIndex:bigint}` or `null`. Any failure in a row, group, counter, control, close, or consume check discards the entire private trial. No successful report escapes.
+Counts use overflow-checked u64 arithmetic, represented as bigint in TypeScript. A TypeScript group is `{symbol,dayIndex:bigint}` or `null`. A failure in any row, group, counter, control, close, or consume check discards the entire private trial without returning a successful report.
 
-**The finite controller does not mathematically prove the implementation of arbitrary-size maps, batches, or counters.** Generated code and native tests support a separate contract for the collection runtime. The output receipt records `storageAuthority:false`.
+The finite controller covers observations and the close/consume sequence, while generated runtime code and native tests cover map, batch, and count behavior. The output receipt identifies this data-processing scope with `storageAuthority:false`; the roadmap describes the remaining collection-proof and storage boundaries.
 
 Sources: [v6 guide](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/partition-fold.md), [composition](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/partition-composition.ts), [family contract](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/partition-contract.ts), [TS fold generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/partition-typescript.ts), [Rust fold generator](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/backends/partition-rust.ts), [TS tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/partition-typescript.test.ts), [Rust tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/partition-rust.test.ts).
