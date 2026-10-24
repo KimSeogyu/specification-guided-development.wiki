@@ -2,6 +2,7 @@
 
 - [홈](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) / [Home](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English)
 - [빠른 시작](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) / [Quickstart](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
+- [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) / [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English)
 - [설계와 아키텍처](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture) / [Design and architecture](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English)
 - [프로젝트 스키마](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) / [Project schema](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
 - [생성 API](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs) / [Generated APIs](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English)
