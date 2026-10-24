@@ -58,6 +58,12 @@ v3/v4는 equality·membership·Boolean guard와 literal/input/old-state copy를 
 
 Installed Claude의 단계별 finite-model workflow와 양쪽 plugin의 설치·MCP 실행 기록은 확보되어 있다. 동시에 import/source-profile 수정과 실패한 시도도 기록되어 있어, 이 증거는 개입을 포함한 현재 workflow의 상태를 보여 준다. 한 번에 안정적으로 완료되는 개발 경험과 지속 가능한 전체 application adoption은 남은 유지보수 시나리오를 통해 평가한다.
 
+## 네이티브 릴리즈 현황: alpha.3
+
+[Alpha.3](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3)는 [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 설명한 런타임 업데이트 확인과 Claude Code ZIP을 공개했다. 패키지 배포와 metadata 확인 범위가 확장된 단계다. Installed Codex의 완전한 개발 workflow, 기존 Desktop 세션의 현재 serving version, 원격 자동 배포, 반복적인 애플리케이션 유지보수 acceptance는 별도 과제로 남아 있다.
+
+이 릴리즈 항목은 `35bdcce5e5acf8abc9d29dc269e315f728457642`를 기준으로 한다. 위의 소유권·프로필 설명은 기존 소스 기준을 유지한다. 릴리즈 소스 일부에는 공개 전 문구가 남아 있으므로, 현재 asset의 제공 여부는 공개 릴리즈 기록으로 확인한다.
+
 ## 문서를 갱신할 때
 
 문서를 갱신할 때는 최신 `production-goal.md`와 실제 schema·generator·test를 기준으로 현재 상태를 확인한다. `implementation-plan.md`는 초기 prototype 기록이며, `production-plan.md`와 일부 profile guide에는 이전 milestone의 pending integration 표현이 남아 있다. 이 이력을 구분하면 이미 구현된 v6 fold와 아직 진행 중인 실제 storage authority를 일관되게 설명할 수 있다.
