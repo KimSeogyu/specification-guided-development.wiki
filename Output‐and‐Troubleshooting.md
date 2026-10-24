@@ -4,7 +4,7 @@
 
 ## CLI와 MCP
 
-Source checkout은 `node dist/cli.js`, 설치된 CLI는 `sgd`를 사용한다.
+SGD는 같은 컴파일러 기능을 CLI와 MCP로 제공한다. Source checkout에서는 `node dist/cli.js`를, 설치된 CLI에서는 `sgd`를 진입점으로 사용한다.
 
 | 명령 | 필수 인자 | 의미 |
 | --- | --- | --- |
@@ -16,9 +16,11 @@ Source checkout은 `node dist/cli.js`, 설치된 CLI는 `sgd`를 사용한다.
 | `refine` | `--abstract --concrete --binding --out` | supplied symbolic IR erasure, 선택 `--check` |
 | `mcp` | 없음 | stdio server |
 
-MCP tool 이름은 `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_visualize`, `sgd_refine`이다. Cache에서 실행될 수 있으므로 absolute path를 전달한다. `sgd_visualize.ir`는 배열이다. **MCP `sgd_refine`은 `out/check` 없이 read-only 결과를 반환한다.** CLI refine은 managed `refinement.json`을 쓰므로 두 인터페이스를 혼동하지 않는다.
+MCP는 `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_visualize`, `sgd_refine`을 노출한다. Server가 cache에서 실행될 수 있으므로 경로는 absolute path로 전달하고, `sgd_visualize.ir`에는 경로 배열을 넣는다.
 
-`model`은 authority 검증 완료를 대신하지 않는다. 특히 v3–v5 model-only는 orbit, input oracle, Rust row binding을 수행하지 않는다. v6 모델만 보려면 참조한 row/control project를 따로 model한다. `compile --dot`는 v2–v6을 `TLC206`으로 거절한다.
+Refine의 결과 처리 방식은 인터페이스마다 다르다. **MCP `sgd_refine`은 `out/check` 없이 read-only 결과를 반환하고**, CLI refine은 managed `refinement.json`을 기록한다.
+
+`model`은 모델을 살펴볼 IR을 생성하는 명령이다. V3–v5에서 executable authority까지 만들려면 orbit, input oracle, Rust row binding을 포함하는 `build`를 사용한다. V6는 참조한 row/control project를 각각 `model`로 확인한다. Imported DOT를 받는 `compile --dot`는 v1 진단용이며, v2–v6 요청에는 `TLC206`을 반환한다.
 
 ## 주요 생성물
 
@@ -36,13 +38,13 @@ MCP tool 이름은 `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_
 | `typescript/`, `rust/` | 선택 profile의 checker 또는 owner |
 | `.sgd-generated.json` | compiler가 소유하는 output inventory |
 
-모든 profile이 위 파일을 전부 생성하는 것은 아니다. Visualization은 별도 `index.html`, `structure.svg`, `structure.mmd`, `models.json`을 생성한다. source output과 view output을 나눠 관리하면 용도를 구분하기 쉽다.
+생성하는 파일의 조합은 선택한 profile에 따라 달라진다. Visualization은 `index.html`, `structure.svg`, `structure.mmd`, `models.json`을 별도로 만든다. source output과 view output을 나눠 두면 재생성과 문서용 렌더링을 독립적으로 관리할 수 있다.
 
 ## 안전한 재생성
 
-최초 생성은 empty directory에서 한다. Nonempty unmanaged directory와 이전 inventory가 소유하지 않는 기존 file을 덮어쓰지 않는다. 재생성은 owned file을 갱신하고 더 이상 필요 없는 owned file을 지운다. target 제거·model-only 전환으로 남은 checker도 정리된다. 이 inventory는 application 검사 파일 목록이 아니다.
+최초 생성에는 empty directory를 사용한다. 이후에는 `.sgd-generated.json`이 소유 파일을 관리하며, 컴파일러는 이 inventory 밖의 기존 파일과 nonempty unmanaged directory를 보호한다. 재생성은 owned file을 갱신하고 제거한 target이나 model-only 전환으로 불필요해진 checker를 정리한다. 애플리케이션 검사 파일은 이 output inventory와 별도로 checker에 전달한다.
 
-`--check`는 generated source의 exact bytes와 stable artifact/receipt fields를 비교한다. TLC log와 execution receipt의 변동 필드를 통째로 byte-compare하지는 않는다. 입력이 바뀌었는데 generated source bytes가 같아도 다른 stable evidence가 바뀌면 실패해야 한다.
+`--check`는 generated source의 exact bytes와 stable artifact/receipt field를 비교한다. 비교 대상에서 TLC log와 execution receipt의 실행별 변동 필드는 제외한다. 따라서 source bytes가 그대로여도 다른 stable evidence가 달라지면 변경으로 보고한다.
 
 ## TLC104 상세 진단
 
@@ -57,15 +59,17 @@ MCP tool 이름은 `sgd_model`, `sgd_build`, `sgd_compile`, `sgd_inspect`, `sgd_
 
 CLI는 JSON error와 optional `diagnostic`를 stderr에 쓰고 exit 2로 종료한다. MCP는 JSON text error 및 `isError:true`를 유지한다. Library에서는 `dist/compiler.js`가 export하는 `StaleOutputError`와 `StaleOutputDiagnosticSchema`를 사용할 수 있다.
 
-과거 receipt가 잘못되었거나 없으면 source inventory를 추측하지 않고 `previous-unavailable`로 나타낸다. 기록된 path는 label이며 diagnostic이 그 path를 열어 새 source를 읽지는 않는다. Generated source byte equality는 semantic equivalence도, receipt-only refresh 허가도 아니다. 실패한 check는 output을 갱신하지 않는다.
+과거 receipt가 없거나 유효하지 않으면 `previous-unavailable`로 표시한다. Diagnostic은 알려진 artifact에 기록된 path를 label로 비교하며, 해당 경로의 파일을 다시 열지 않는다.
+
+변경을 반영할 때는 모든 artifact 차이를 검토한 뒤 일반 generation을 실행한다. 이 절차가 source·binding·receipt의 일치를 유지한다. `--check`는 기존 output을 보존하므로 결과를 검토하는 동안에도 이전 생성물을 확인할 수 있다.
 
 ## 중단된 생성 복구
 
 `.sgd-output.lock`의 exclusive lease와 `.sgd-transaction.json`의 before/after bytes로 cooperating generator의 중단을 다룬다. Linux/macOS에서 같은 host/boot/PID namespace와 process start identity로 이전 owner가 실제 inactive임을 확인한 뒤 일반 generation이 복구할 수 있다.
 
-`--check`는 journal을 재생하지 않는다. Lock이 오래되었다는 이유로 삭제하지 않는다. Edit된 bytes, symlink, unrelated file, 불명확한 process identity, 다른 host/boot, 지원 밖 platform은 manual inspection이 필요하다. 확인되지 않는 경우 별도 output directory를 사용하고 기존 자료를 보존한다.
+복구는 일반 generation에서 수행하며, `--check`는 미완료 transaction을 보고하는 데 사용한다. Lock을 처리할 때는 경과 시간이 아니라 owner의 process identity를 확인한다. Edit된 bytes, symlink, unrelated file, 불명확한 process identity, 다른 host/boot, 지원 밖 platform은 수동 검토 대상으로 남긴다. 상태를 확인하기 어려우면 기존 자료를 보존하고 별도 output directory에서 작업한다.
 
-이는 trusted local filesystem에서 process-termination recovery 계약이다. 모든 file의 publication이 한 atomic snapshot으로 보이는 것도 아니고 전원 장애 durability나 application data recovery도 아니다.
+복구 범위는 trusted local filesystem에서 cooperating generator가 종료된 경우다. 파일은 개별적으로 publish하므로 전체 output의 atomic snapshot, 전원 장애 durability, application data recovery는 별도 설계가 필요하다.
 
 ## 자주 만나는 실패
 
@@ -81,6 +85,6 @@ CLI는 JSON error와 optional `diagnostic`를 stderr에 쓰고 exit 2로 종료�
 | `TLC308` | closed source-scope의 unsupported target/body/effect |
 | `TLC309` | codec mapping·constructor·captured input closure |
 
-Generated v1 checker의 exit은 0(pass), 1(violation), 2(invalid input/source syntax)다. 이것은 compiler CLI의 error exit 2와 구분한다. native TS API shutdown의 `context canceled`만으로 성공/실패를 판단하지 말고 JSON diagnostics와 exit status를 읽는다. parser가 없으면 generated `typescript/package.json`의 dependencies를 설치한다.
+Generated v1 checker는 0(pass), 1(violation), 2(invalid input/source syntax)로 결과를 구분한다. Compiler CLI의 오류는 exit 2로 반환한다. Native TS API가 종료하면서 `context canceled`를 출력할 수 있으므로 최종 결과는 JSON diagnostics와 exit status로 확인한다. Parser가 없으면 generated `typescript/package.json`에 선언한 dependencies를 설치한다.
 
 근거: [CLI](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/cli.ts), [MCP](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/mcp.ts), [managed output](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/managed-output.ts), [stale 진단](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/output-check.ts), [복구 계약](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/docs/managed-output.md), [output tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/output-check.test.ts), [recovery tests](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/tests/output-recovery.test.ts).
