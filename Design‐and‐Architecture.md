@@ -1,5 +1,7 @@
 # 설계와 아키텍처
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English)
+
 ## 목표는 권한이 없는 변경 경로를 줄이는 것
 
 SGD의 규칙은 TLA+에 둔다. binding은 모델의 이름과 코드 위치·타입의 대응을 기록한다. binding 안에 허용 전이, 임의의 Same/Clash 분류, equality callback을 다시 적으면 모델과 다른 두 번째 정책이 생긴다.
