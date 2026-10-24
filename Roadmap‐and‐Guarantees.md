@@ -1,5 +1,7 @@
 # 보장과 한계 및 로드맵
 
+**Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English)
+
 ## 가장 중요한 구분
 
 **규칙을 위반한 상태 전이를 소유자 안에 commit할 수 없게 하는 것**과 **애플리케이션의 모든 잘못된 경로가 정적으로 표현 불가능한 것**은 다르다. 현재 SGD는 전자에 대한 제한된 실행 profile을 제공하고, 후자를 위해 실제 source·resource·effect 경계를 이어 가는 중이다.
