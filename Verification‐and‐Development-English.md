@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English)
 
+**Alpha.4 additions:** This page retains its pinned source baseline. See [retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) for the new v2 operation binding, controlled contract comparison, MCP response changes, and prepared artifact lifecycle.
+
 ## From model changes to application verification
 
 The workflow turns requirements into a model, connects the generated contract to the actual state owner, and verifies native behavior. Use the same sequence for new features and requirement changes.
