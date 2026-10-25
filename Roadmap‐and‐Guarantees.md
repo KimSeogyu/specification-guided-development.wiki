@@ -58,11 +58,11 @@ v3/v4는 equality·membership·Boolean guard와 literal/input/old-state copy를 
 
 Installed Claude의 단계별 finite-model workflow와 양쪽 plugin의 설치·MCP 실행 기록은 확보되어 있다. 동시에 import/source-profile 수정과 실패한 시도도 기록되어 있어, 이 증거는 개입을 포함한 현재 workflow의 상태를 보여 준다. 한 번에 안정적으로 완료되는 개발 경험과 지속 가능한 전체 application adoption은 남은 유지보수 시나리오를 통해 평가한다.
 
-## 네이티브 릴리즈 현황: alpha.3
+## 릴리즈 추가 기능: alpha.4
 
-[Alpha.3](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3)는 [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 설명한 런타임 업데이트 확인과 Claude Code ZIP을 공개했다. 패키지 배포와 metadata 확인 범위가 확장된 단계다. Installed Codex의 완전한 개발 workflow, 기존 Desktop 세션의 현재 serving version, 원격 자동 배포, 반복적인 애플리케이션 유지보수 acceptance는 별도 과제로 남아 있다.
+[Alpha.4](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)는 v2 동기 payload 보존 경계와 공개된 v3/v4 계약 비교를 추가한다. 비교에는 호출자가 준 baseline을 사용한다. 독립적인 baseline 선정, preservation gate, native 애플리케이션 전체 권한은 아직 확립되지 않았다. 일반 반환 시점의 payload 보존은 깊은 불변성, crash 내구성, 업무상 안전한 재시도와 구분한다.
 
-이 릴리즈 항목은 `35bdcce5e5acf8abc9d29dc269e315f728457642`를 기준으로 한다. 위의 소유권·프로필 설명은 기존 소스 기준을 유지한다. 릴리즈 소스 일부에는 공개 전 문구가 남아 있으므로, 현재 asset의 제공 여부는 공개 릴리즈 기록으로 확인한다.
+이 추가 설명은 `2fc9b5247e003425bd7a161af8210e35d2643bfe`를 기준으로 한다. 위 프로필 설명은 이전 소스 기준을 유지한다. MCP 소비 코드는 기본 summary 응답과 typed TLC 실패 진단도 반영해야 한다.
 
 ## 문서를 갱신할 때
 
