@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English)
 
+**Alpha.4 additions:** This page retains its pinned source baseline. See [retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) for the new v2 operation binding, controlled contract comparison, MCP response changes, and prepared artifact lifecycle.
+
 Generated APIs **commit only the transitions permitted for an owner’s current state and input**. Applications call these methods instead of writing protected state directly; the owner evaluates the model guards and updates state and revision together. The current profiles check transition admission at runtime rather than using per-state typestate. A call such as `send('Submit')` can therefore compile while disabled, in which case the owner rejects it and preserves state and revision.
 
 ## v2 finite state
