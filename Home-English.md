@@ -53,14 +53,11 @@ Library and helper APIs support mixed opaque/finite inputs, abstract resource pr
 
 ## Source baseline and releases
 
-The compiler-profile guides retain their inspected source baseline **`67514ec9be6ac1279f6060c5c33dc74f54557923`**. Their links and Quickstart checkout remain pinned to that revision. Project JSON versions (v1–v6), symbolic IR versions (v1–v3), and plugin release versions are separate sequences.
+The original compiler-profile guides and Quickstart retain their inspected source baseline `67514ec9be6ac1279f6060c5c33dc74f54557923`. Alpha.4 additions are documented separately, so an older example remains reproducible without being presented as the latest API.
 
-The latest release covered here is [**v0.2.0-alpha.3**](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), published on 2026-10-24 at commit **`35bdcce5e5acf8abc9d29dc269e315f728457642`**. It adds a read-only runtime update check and a complete Claude Code ZIP package. See [native plugins and release updates](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) for commands, archive choices, and installation boundaries.
+The latest covered release is **v0.2.0-alpha.4**, published on 2026-10-25 at `2fc9b5247e003425bd7a161af8210e35d2643bfe`. [Retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) covers private payload ownership, supplied-baseline comparison, MCP response migration, typed TLC diagnostics, and canonical artifact preparation. [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) covers packages and updates.
 
-Alpha.2 packaged structured stale-output diagnostics and automatic Pele Fit, which the core guides already describe. Alpha.3 leaves those model and rendering components unchanged. Each page identifies the source revision for its subject, while an installed archive retains the behavior of its own release.
-
-Sources: [alpha.3 release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [alpha.2 to alpha.3 changes](https://github.com/KimSeogyu/specification-guided-development/compare/528443351deeb944a308cfca39a1d6e55b3753c8...35bdcce5e5acf8abc9d29dc269e315f728457642), [core compiler baseline](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts).
-
+Project JSON versions (v1–v6), symbolic IR versions, and plugin releases use separate sequences. An installed archive keeps its own release behavior until the host loads another runtime. Existing model diagrams keep their recorded source and renderer versions.
 
 ## Generated model diagrams
 
