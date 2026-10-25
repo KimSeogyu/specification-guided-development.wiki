@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English)
 
+**Alpha.4 추가 기능:** 이 문서는 기존에 고정한 소스 기준을 유지한다. 새 v2 연산 binding, 통제된 계약 비교, MCP 응답 변경과 artifact 준비 경로는 [payload 보존 연산과 계약 비교](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 확인한다.
+
 ## 모델 변경부터 애플리케이션 검증까지
 
 개발 흐름은 요구사항을 모델로 정리하고, 생성된 계약을 실제 상태 소유자에 연결한 뒤 native 동작을 확인하는 순서로 진행한다. 새 기능과 요구 변경에도 같은 절차를 적용한다.
