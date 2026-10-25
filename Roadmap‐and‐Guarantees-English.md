@@ -58,11 +58,11 @@ Physical paths, loading, and writer/log dispatch currently remain ordinary appli
 
 Evidence now covers the staged finite-model workflow through installed Claude and installation/MCP operation through both plugins. It also records import/source-profile repairs and a failed attempt, showing the current workflow with its required interventions. Remaining maintenance scenarios will evaluate single-pass reliability and sustainable adoption across the application.
 
-## Native release status: alpha.3
+## Release additions: alpha.4
 
-[Alpha.3](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3) publishes the runtime update check and Claude Code ZIP described in [native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English). This release advances package delivery and metadata visibility. Complete installed-Codex development workflows, current serving versions in existing Desktop sessions, remote automatic delivery, and repeated application-maintenance acceptance remain separate work.
+[Alpha.4](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) adds a v2 synchronous retained-payload boundary and public controlled v3/v4 contract comparison. The comparison uses a supplied baseline; independent baseline selection, a preservation gate, and native application-wide authority remain unestablished. Ordinary return-time payload retention is separate from deep immutability, crash durability, or business-level retry safety.
 
-This release-specific section uses `35bdcce5e5acf8abc9d29dc269e315f728457642`. The ownership and profile discussion above retains its original source baseline. The release source still contains some pre-publication wording; use the published release record for current asset availability.
+This addition uses `2fc9b5247e003425bd7a161af8210e35d2643bfe`. The profile discussion above retains its historical source baseline. MCP consumers must also account for summary-by-default responses and typed TLC failure diagnostics.
 
 ## Updating these documents
 
