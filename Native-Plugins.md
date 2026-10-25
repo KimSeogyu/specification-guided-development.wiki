@@ -2,11 +2,11 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English)
 
-SGD는 Codex와 Claude Code에서 같은 모델링 도구를 사용할 수 있도록 런타임을 플러그인으로 배포한다. **v0.2.0-alpha.3**에는 읽기 전용 릴리즈 확인 기능과 Claude Code용 ZIP 패키지가 추가되었다. 이 문서는 공개 릴리즈의 커밋 `35bdcce5e5acf8abc9d29dc269e315f728457642`를 기준으로 한다.
+SGD는 Codex와 Claude Code에서 같은 모델링 도구를 사용할 수 있도록 런타임을 플러그인으로 배포한다. **v0.2.0-alpha.4**에는 payload 보존 연산, 계약 비교, 간결한 MCP 응답과 개선된 marketplace 준비가 포함된다. 이 문서는 공개 릴리즈의 커밋 `2fc9b5247e003425bd7a161af8210e35d2643bfe`를 기준으로 한다.
 
 ## 공개 패키지
 
-[alpha.3 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3)는 **macOS arm64**용 완전한 패키지를 제공한다.
+[alpha.4 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4)는 **macOS arm64**용 완전한 패키지를 제공한다.
 
 | 호스트 | 공개 archive 형식 |
 | --- | --- |
@@ -19,7 +19,7 @@ SGD는 Codex와 Claude Code에서 같은 모델링 도구를 사용할 수 있�
 
 ## 새 릴리즈 확인
 
-alpha.3 소스를 빌드한 checkout에서는 다음 명령으로 확인한다.
+alpha.4 소스를 빌드한 checkout에서는 다음 명령으로 확인한다.
 
 ```sh
 node dist/cli.js update-status --host codex --channel alpha
@@ -51,16 +51,16 @@ Claude Code는 `--host claude-code`를 사용한다. 같은 기능의 MCP 호출
 
 릴리즈 확인은 설치 상태와 호스트 설정을 그대로 둔다. 실제 갱신은 호스트의 네이티브 플러그인 절차로 수행한다. 디렉터리 marketplace는 먼저 완전한 새 payload와 갱신된 catalogue가 필요하다. auto-update 설정만으로 새 SGD archive를 가져오지는 못한다.
 
-기존 설치를 갱신할 때는 등록된 marketplace 이름, qualified plugin ID, 프로젝트 활성화 상태와 관련 없는 설정을 보존한다. 이전 payload도 복구용으로 남긴다. [소스 설치 가이드](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/docs/plugins.md#update-an-existing-local-marketplace)에 버전별 디렉터리와 catalogue 갱신 절차가 있다. 예제에는 alpha.2가 남아 있으므로 버전 문자열을 그대로 복사하지 말고 실제 대상 릴리즈와 해당 manifest를 선택한다.
+기존 설치를 갱신할 때는 등록된 marketplace 이름, qualified plugin ID, 프로젝트 활성화 상태와 관련 없는 설정을 보존한다. 이전 payload도 복구용으로 남긴다. [소스 설치 가이드](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md#update-an-existing-local-marketplace)에 버전별 디렉터리와 catalogue 갱신 절차가 있다. 예제에는 alpha.3가 남아 있으므로 버전 문자열을 그대로 복사하지 말고 실제 대상 릴리즈와 해당 manifest를 선택한다.
 
 승인된 갱신 후에는 새 호스트 세션이 실행한 런타임과 MCP 도구를 확인한다. 설치 목록, 기존 Desktop 세션, 애플리케이션의 SDK dependency pin, 실제 도구 호출을 처리하는 런타임은 서로 다른 버전일 수 있다. 기록된 Codex add 절차는 사용자 범위의 활성화를 일시적으로 바꿀 수 있어, 설치 절차에 활성화 범위 복원이 포함된다. 번들 preparer는 이 복원을 수행하지 않는다.
 
-## 근거와 남은 범위
+## 릴리즈 변경과 근거
 
-이번 Wiki 갱신에서는 릴리즈 기록, tag, 소스, 테스트와 hosted CI 결과를 읽었다. 패키지를 설치하거나 확인 명령을 직접 실행하지는 않았다. 릴리즈에 연결된 [core checks](https://github.com/KimSeogyu/specification-guided-development/actions/runs/40094824621)와 [Rust checks](https://github.com/KimSeogyu/specification-guided-development/actions/runs/40094824573)는 PR head `b5d745165e74526d9ea371293ad04178c86c1d7d`에서 성공했다.
+[Alpha.4 통합 가이드](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 payload 보존 연산, 계약 비교, 기본 MCP summary와 typed TLC 실패를 설명한다. 이전 whole-IR 응답을 사용하던 코드를 수정하기 전에 확인한다.
 
-릴리즈 노트는 ZIP/TAR payload 대조와 초기 standalone-preparation 실패 후 같은 archive bytes로 수행한 재검증을 기록한다. 최초 실패와 확인하지 못한 원인도 이력에 남긴다. 원격 marketplace 배포, 디렉터리 source 이관, 백그라운드 자동 설치, 기존 세션이 현재 제공하는 버전은 각 단계의 증거로 확인해야 한다.
+marketplace preparer는 ctime만 달라진 경우에는 거부하지 않으며 내용·identity·권한·inventory 검사는 유지한다. 이 릴리즈 커밋의 Claude alpha feed는 여전히 **alpha.3 ZIP**을 가리킨다. 대상 릴리즈 archive와 해당 manifest를 선택한다. 릴리즈 공개나 읽기 전용 상태 확인만으로 설치된 payload가 갱신되지는 않는다.
 
-alpha.2와 alpha.3 사이에는 compiler profile과 Pele 렌더링 변경이 없다. 따라서 기존 [모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)은 기록된 모델·렌더링 버전을 유지한다.
+이번 문서 작업에서는 릴리즈, tag가 가리키는 커밋, 소스 변경과 구현을 읽었다. 패키지를 설치하거나 실행하지 않았다. 작성자가 기록한 복사 런타임·압축 해제 archive 검사는 [alpha.4 릴리즈 노트](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4)에 있다. 설치된 호스트의 업그레이드, 이관, 백그라운드 배포, 현재 실행 버전은 별도의 관찰로 확인한다.
 
-근거: [릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [update checker](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/src/update-status.ts), [MCP 진입점](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/src/mcp.ts), [packager](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/plugins/package.mjs), [checker tests](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/tests/update-status.test.ts).
+근거: [설치 가이드](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md), [marketplace preparer](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/plugins/prepare-marketplace.mjs), [Claude feed](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/marketplaces/claude-code/alpha/darwin-arm64/marketplace.json), [MCP 진입점](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/src/mcp.ts).
