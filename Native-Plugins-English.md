@@ -2,11 +2,11 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English)
 
-SGD packages its runtime for Codex and Claude Code so each host can use the same modeling tools. Release **v0.2.0-alpha.3** adds a read-only release check and a Claude Code ZIP package. This page describes the published release at commit `35bdcce5e5acf8abc9d29dc269e315f728457642`.
+SGD packages its runtime for Codex and Claude Code so each host can use the same modeling tools. Release **v0.2.0-alpha.4** adds retained operations, contract comparison, compact MCP responses, and revised marketplace preparation. This page describes the published release at commit `2fc9b5247e003425bd7a161af8210e35d2643bfe`.
 
 ## Published packages
 
-The [alpha.3 release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3) supplies complete **macOS arm64** packages:
+The [alpha.4 release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4) supplies complete **macOS arm64** packages:
 
 | Host | Published archive formats |
 | --- | --- |
@@ -19,7 +19,7 @@ The source packager can create TAR.GZ and ZIP outputs. Published assets determin
 
 ## Check for a newer release
 
-From a built alpha.3 source checkout:
+From a built alpha.4 source checkout:
 
 ```sh
 node dist/cli.js update-status --host codex --channel alpha
@@ -51,16 +51,16 @@ Requests have bounded time, response size, redirects, and pagination. Network fa
 
 The release check leaves installations and host settings unchanged. Update delivery remains a separate operation through the host's native plugin workflow. A directory marketplace first needs the complete new payload and an updated catalogue; its auto-update setting cannot fetch a new SGD archive by itself.
 
-For an existing installation, preserve its registered marketplace name, qualified plugin ID, project activation, and unrelated settings. Keep the prior payload for recovery. The [source installation guide](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/docs/plugins.md#update-an-existing-local-marketplace) describes the version-directory and catalogue workflow. Its examples still name alpha.2; select the actual intended release and matching manifest rather than copying those version strings unchanged.
+For an existing installation, preserve its registered marketplace name, qualified plugin ID, project activation, and unrelated settings. Keep the prior payload for recovery. The [source installation guide](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md#update-an-existing-local-marketplace) describes the version-directory and catalogue workflow. Its examples still name alpha.3; select the actual intended release and matching manifest rather than copying those version strings unchanged.
 
 After an authorized update, check the runtime loaded by a fresh host session and its MCP tools. Installed inventory, an existing Desktop session, the application's SDK dependency pin, and the runtime serving a tool call can have different versions. For the tested Codex add workflow, user-level enablement can change temporarily, so scope restoration is part of the installation procedure. The bundled preparer does not perform that restoration.
 
-## Evidence and remaining work
+## Release changes and evidence
 
-This Wiki update inspected the release record, tag, source, tests, and hosted CI results. It did not install packages or execute the checker. The release-linked [core checks](https://github.com/KimSeogyu/specification-guided-development/actions/runs/40094824621) and [Rust checks](https://github.com/KimSeogyu/specification-guided-development/actions/runs/40094824573) passed for PR head `b5d745165e74526d9ea371293ad04178c86c1d7d`.
+[Alpha.4 integration guidance](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) explains retained operations, contract comparison, the new default MCP summary, and typed TLC failures. Read it before adapting a consumer of older whole-IR responses.
 
-The release notes report matching ZIP/TAR payloads and fresh validation of the same archive bytes after an earlier standalone-preparation failure. They retain that failure and its unobserved cause. Remote marketplace delivery, migration from directory sources, background automatic installation, and current serving versions in existing sessions still require their own evidence.
+The marketplace preparer ignores ctime-only changes while retaining content, identity, permission, and inventory checks. At this release commit, the Claude alpha feed still points to the **alpha.3 ZIP**. Select the intended release archive and matching manifest; neither a release publication nor the read-only status check updates the installed payload.
 
-The compiler profiles and Pele rendering did not change between alpha.2 and alpha.3. Existing [model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English) therefore retain their recorded model and rendering revision.
+This documentation pass inspected the release, resolved tag, source delta, and implementation. It did not install or execute a package. The publisher reports copied-runtime and extracted-archive checks in the [alpha.4 release notes](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4). Installed-host upgrades, migration, background delivery, and currently serving versions require separate observations.
 
-Sources: [release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [update checker](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/src/update-status.ts), [MCP entry point](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/src/mcp.ts), [packager](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/plugins/package.mjs), [checker tests](https://github.com/KimSeogyu/specification-guided-development/blob/35bdcce5e5acf8abc9d29dc269e315f728457642/tests/update-status.test.ts).
+Sources: [installation guide](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md), [marketplace preparer](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/plugins/prepare-marketplace.mjs), [Claude feed](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/marketplaces/claude-code/alpha/darwin-arm64/marketplace.json), [MCP entry point](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/src/mcp.ts).
