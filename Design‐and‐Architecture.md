@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English)
 
+**Alpha.4 추가 기능:** 이 문서는 기존에 고정한 소스 기준을 유지한다. 새 v2 연산 binding, 통제된 계약 비교, MCP 응답 변경과 artifact 준비 경로는 [payload 보존 연산과 계약 비교](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 확인한다.
+
 ## 모델 규칙을 상태 소유권으로 연결하는 구조
 
 SGD는 동작 규칙을 TLA+에 두고, binding으로 모델 이름과 코드 위치·타입을 연결한다. 허용 전이와 Same/Clash 분류는 모델에서 유도하므로 binding에는 별도의 전이표나 equality callback을 두지 않는다.
