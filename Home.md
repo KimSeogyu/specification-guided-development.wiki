@@ -53,14 +53,11 @@ Library와 helper는 mixed opaque/finite input, 추상 resource protocol, closed
 
 ## 기준과 릴리즈
 
-Compiler profile 가이드는 확인한 소스 **`67514ec9be6ac1279f6060c5c33dc74f54557923`**를 기준으로 유지한다. 해당 문서의 링크와 빠른 시작의 checkout도 이 버전에 고정한다. 프로젝트 JSON 버전(v1–v6), symbolic IR 버전(v1–v3), 플러그인 릴리즈 버전은 별도의 번호다.
+기존 compiler-profile 가이드와 빠른 시작은 확인한 소스 `67514ec9be6ac1279f6060c5c33dc74f54557923`를 유지한다. Alpha.4 추가 기능은 별도로 설명해 이전 예제를 재현할 수 있게 하고 최신 API와 구분한다.
 
-이 Wiki가 다루는 최신 릴리즈는 2026-10-24에 공개된 [**v0.2.0-alpha.3**](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3)이며, 커밋은 **`35bdcce5e5acf8abc9d29dc269e315f728457642`**다. 읽기 전용 런타임 업데이트 확인과 완전한 Claude Code ZIP 패키지가 추가되었다. 명령, archive 선택, 설치 경계는 [네이티브 플러그인과 릴리즈 갱신](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 정리했다.
+이 Wiki가 다루는 최신 릴리즈는 2026-10-25에 공개된 **v0.2.0-alpha.4**, 커밋 `2fc9b5247e003425bd7a161af8210e35d2643bfe`다. [Payload 보존 연산과 계약 비교](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 private 소유권, 주어진 baseline과의 비교, MCP 응답 이관, TLC 실패 진단, canonical artifact 준비를 설명한다. 패키지와 갱신 절차는 [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 정리했다.
 
-Alpha.2에는 기존 가이드에서 설명한 구조화된 stale-output 진단과 Pele 자동 Fit이 포함되었다. Alpha.3에서는 해당 모델·렌더링 구성 요소가 바뀌지 않았다. 각 문서는 주제별 소스 버전을 명시하며, 설치한 archive의 동작은 해당 릴리즈를 기준으로 확인한다.
-
-근거: [alpha.3 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.3), [alpha.2부터 alpha.3까지의 변경](https://github.com/KimSeogyu/specification-guided-development/compare/528443351deeb944a308cfca39a1d6e55b3753c8...35bdcce5e5acf8abc9d29dc269e315f728457642), [core compiler 기준](https://github.com/KimSeogyu/specification-guided-development/blob/67514ec9be6ac1279f6060c5c33dc74f54557923/src/compiler.ts).
-
+프로젝트 JSON 버전(v1–v6), symbolic IR 버전, 플러그인 릴리즈는 별도의 번호다. 설치된 archive는 호스트가 다른 런타임을 불러올 때까지 해당 릴리즈의 동작을 유지한다. 기존 모델 그림도 기록된 소스와 renderer 버전을 유지한다.
 
 ## 실제 모델 그림
 
