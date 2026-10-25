@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
 
+**Alpha.4 추가 기능:** 이 문서는 기존에 고정한 소스 기준을 유지한다. 새 v2 연산 binding, 통제된 계약 비교, MCP 응답 변경과 artifact 준비 경로는 [payload 보존 연산과 계약 비교](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 확인한다.
+
 프로젝트 JSON은 사용할 명세 파일, 생성 대상, code binding을 지정한다. 전이 규칙은 TLA+에 두고 JSON에는 모델과 코드의 대응을 기록한다. 각 버전의 strict schema가 필드 구성을 검증한다.
 
 `spec`, `config`, `application`, 참조 project 경로는 해당 project JSON을 기준으로 해석한다. v5의 source manifest는 application root를 기준으로 지정한다.
