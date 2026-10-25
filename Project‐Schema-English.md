@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
 
+**Alpha.4 additions:** This page retains its pinned source baseline. See [retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) for the new v2 operation binding, controlled contract comparison, MCP response changes, and prepared artifact lifecycle.
+
 Project JSON selects specification files, generation targets, and code bindings. TLA+ holds transition policy, while JSON records the correspondence between the model and code. Each version's strict schema validates this configuration.
 
 The compiler resolves `spec`, `config`, `application`, and referenced project paths relative to their project JSON. A v5 source manifest uses the application root as its base.
