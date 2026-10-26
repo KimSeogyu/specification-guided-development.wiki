@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English)
 
+**Historical guide:** This page describes its pinned pre-0.3 source, not the current support matrix. In v0.3.0-alpha.1, Rust generation and the v5/v6 profiles were removed. Keep an older SDK for these paths; use the [current domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) for new work. The original examples and links below remain unchanged.
+
 **Alpha.4 additions:** This page retains its pinned source baseline. See [retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) for the new v2 operation binding, controlled contract comparison, MCP response changes, and prepared artifact lifecycle.
 
 Project JSON selects specification files, generation targets, and code bindings. TLA+ holds transition policy, while JSON records the correspondence between the model and code. Each version's strict schema validates this configuration.
