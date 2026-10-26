@@ -2,26 +2,46 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English)
 
-Specification Guided Development(SGD)는 **TLA+로 정의한 동작 규칙을 TypeScript와 Rust 구현에 연결하는 명세 기반 개발 도구**다. 도구가 지원하는 프로필에 따라 모델을 검사한 뒤 상태 소유자와 소스 검사를 생성한다. 애플리케이션은 생성된 인터페이스를 통해 보호된 상태를 변경한다.
+SGD는 통제된 TLA+ 모델에서 TypeScript 도메인 코드를 생성하는 명세 기반 개발 도구이다. TLC로 모델을 확인하고 Lean으로 유한 연산 프로토콜을 검사한 뒤, 상태를 직접 소유하고 외부 효과에는 주입된 포트를 사용하는 도메인 객체를 생성한다. 객체는 모델의 전이로 연산을 허용하고 포트의 실제 이행 또는 거부 결과로 완료 전이를 선택한다.
 
-실행 프로필의 중심은 상태를 생성 코드 안에 두는 구조다. 소유자는 현재 상태와 입력으로 전이를 선택하고 허용된 결과를 반영한다. 행과 파티션 프로필은 이 구조를 실제 Rust Fact와 여러 행의 처리까지 확장한다.
+현재 문서의 기준은 2026-10-26에 공개된 [v0.3.0-alpha.1](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1)이며, 소스 커밋은 `cff213dab3df15ef5ca4e172d49ef1e9c99960f7`이다. 이번 릴리즈는 호환성을 깨는 변경을 포함한다. Rust 생성기와 분석기, v5 행 소유권, v6 파티션 폴드가 제거되었다. 현재 지원하는 프로젝트 스키마는 TypeScript 대상을 사용하는 v1부터 v4까지이다.
 
 ## 읽는 순서
 
 | 목적 | 문서 |
 | --- | --- |
-| 네이티브 패키지 선택과 업데이트 확인 | [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) |
-| 10분 안에 모델에서 실행 API까지 확인 | [빠른 시작](Quickstart) |
-| 왜 이런 구조인지, 컴파일러가 어디서 무엇을 검사하는지 | [설계와 아키텍처](Design%E2%80%90and%E2%80%90Architecture) |
-| 사용할 버전과 JSON 설정 선택 | [프로젝트 스키마](Project%E2%80%90Schema) |
-| TypeScript와 Rust 소유자 사용 | [생성 API](Generated%E2%80%90APIs) |
-| 실제 Fact와 여러 행을 다루는 방법 | [행과 파티션 소유권](Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership) |
-| Rust 소스 분석, codec, 추상 resource 지원 | [소스와 리소스 프로필](Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles) |
-| 변경·테스트·CI 절차 | [검증과 개발](Verification%E2%80%90and%E2%80%90Development) |
-| 생성물 관리와 실패 진단 | [출력과 문제 해결](Output%E2%80%90and%E2%80%90Troubleshooting) |
-| 구현된 보장과 아직 없는 보장 | [한계와 로드맵](Roadmap%E2%80%90and%E2%80%90Guarantees) |
+| 새 도메인 구조와 이관, 증명 범위 이해 | [0.3 alpha.1 도메인 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901) |
+| 에이전트별 패키지 선택과 갱신 | [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) |
+| TLC와 Lean을 사용한 도메인 빌드 재현 | [고정 소스 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/README.md#generate-a-typescript-domain) |
+| 포트와 연산 바인딩 설정 | [고정 소스 도메인 계약](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/domain-code.md) |
+| 변경과 생성 코드 동작 검증 | [고정 소스 검증 안내](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/verification.md) |
+| 별도 순수 코어 실험 평가 | [Bend 평가](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/bend-evaluation.md) |
 
-## 용어
+## 현재 구조와 범위
+
+보호할 상태는 호출자가 변경하는 필드가 아니라 생성 도메인 내부에 둔다. 공개 API에서는 내부 시작·완료 액션을 제외한다. 중앙의 동적 가드는 허용된 전이를 선택하고, 대기 상태 격리와 리비전 예약은 한 객체 안에서 연산이 겹치거나 호출자가 완료 결과를 위조하는 경로를 제한한다. 실제 효과는 주입된 어댑터가 수행하며 그 이행 또는 거부가 모델의 결과를 결정한다.
+
+| 프로필 | 역할 |
+| --- | --- |
+| v1 소스 검사 | 선언된 전이와 모듈 의존성을 진단한다. 상태를 직접 소유하는 구조는 아니다. |
+| v2 finite-owned | 지원하는 유한 상태 전체를 소유한다. 도메인 바인딩을 사용하면 비동기 포트와 검사된 유한 연산 프로토콜을 연결한다. |
+| v3 symbolic-owned | 검증한 equality/copy 관계로 한 opaque 입력 도메인을 지원한다. |
+| v4 symbolic-owned | 독립적인 opaque 입력과 payload/provenance 구분을 유지한다. |
+
+Lean이 검사하는 대상은 유한 프로토콜이며 TypeScript 생성기, JavaScript 런타임, 외부 어댑터 구현 자체는 아니다. 소유권은 살아 있는 객체 하나의 범위이다. 영속성, 장애 후 복구, 물리적 효과의 정확성, 효과의 원자성, 애플리케이션 전체 적용은 별도 근거가 필요하다. Bend 실험은 순수 코어를 생성하며 private 상태 소유자, 비동기 실행기 또는 설치형 플러그인 대상이 아니다.
+
+## 이전 가이드와 모델 그림
+
+기존 compiler-profile 가이드는 고정된 예제를 재현할 수 있도록 정식 URL에 보존한다. 아래 문서는 과거 버전의 설명이며 현재 지원표가 아니다. Rust, 행, 파티션, 폐기된 로드맵의 지침을 0.3.0-alpha.1에 적용하지 않는다. 영향을 받는 애플리케이션은 이관 계획을 마련할 때까지 기존 SDK 버전을 유지한다.
+
+- [이전 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart), [설계](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture), [프로젝트 스키마](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema), [생성 API](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs).
+- [이전 행·파티션 소유권](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership), [소스·리소스 프로필](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles), [검증](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development), [출력·문제 해결](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting), [과거 보장·로드맵](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees).
+- [0.2 alpha.4 통합](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)은 해당 릴리즈의 소스 기준을 유지한다.
+- [Pele 모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)은 원래 모델과 렌더러 소스를 유지한다. 이번 릴리즈에서 저장된 viewer 파일은 제거되었지만 고정 커밋 링크는 재현용으로 남는다. 이번 릴리즈의 새 그림을 생성한 것으로 표시하지 않는다.
+
+플러그인 릴리즈 번호와 프로젝트 스키마 버전은 별개이다. 릴리즈를 공개해도 애플리케이션의 SDK pin이나 실행 중인 에이전트 세션은 자동으로 바뀌지 않는다.
+
+## 현재·과거 가이드의 용어
 
 | 용어 | 이 Wiki에서의 의미 |
 | --- | --- |
@@ -37,28 +57,3 @@ Specification Guided Development(SGD)는 **TLA+로 정의한 동작 규칙을 Ty
 | Erasure 소거 | 필요한 동작을 보존하면서 concrete model을 abstract model에 대응시키는 매핑 |
 | Freshness check 최신성 검사 | 저장된 출력과 현재 입력에서 새로 생성한 stable artifact를 비교하는 검사 |
 | Storage authority 저장 권한 | 실제 resource의 로딩과 변경을 통제하는 권한 |
-
-## 현재 지원 범위
-
-| 프로젝트 | 역할 | 핵심 입력 | 생성 결과 |
-| --- | --- | --- | --- |
-| v1 | 전이 선언·모듈 의존성 진단 | 한 문자열 변수로 투영한 TLC 그래프 | TS/Rust checker |
-| v2 `finite-owned` | 전체 유한 상태 소유 | 모든 지원 scalar 변수의 concrete state | private 상태와 `read`/`send` |
-| v3 `symbolic-owned` | 한 opaque 데이터 입력 | SANY equality/copy 관계 | 실제 입력으로 action을 선택하는 소유자 |
-| v4 `symbolic-owned` | 독립 payload/provenance 입력 | 서로 다른 nominal domain 2–3개 | 고정 인자 API와 complete state |
-| v5 `row-owned` | 실제 Rust Fact 전체 행 | audited Eq, getter, metadata와 v4 관계 | sealed Rust 행 소유자 / 인증된 TS DTO |
-| v6 `partition-fold` | 닫힌 컬렉션 fold | v5 행 + v2 제어 + literal family metadata | 한 번 소비하는 **unbound** report |
-
-Library와 helper는 mixed opaque/finite input, 추상 resource protocol, closed Rust source scope, native codec recipe를 제공한다. 이 기능은 프로젝트 v1–v6과 별도의 API로 사용한다. 실제 로딩·writer·재시작과 전체 소스 경로의 통합 계획은 [보장과 로드맵](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees)에 정리했다.
-
-## 기준과 릴리즈
-
-기존 compiler-profile 가이드와 빠른 시작은 확인한 소스 `67514ec9be6ac1279f6060c5c33dc74f54557923`를 유지한다. Alpha.4 추가 기능은 별도로 설명해 이전 예제를 재현할 수 있게 하고 최신 API와 구분한다.
-
-이 Wiki가 다루는 최신 릴리즈는 2026-10-25에 공개된 **v0.2.0-alpha.4**, 커밋 `2fc9b5247e003425bd7a161af8210e35d2643bfe`다. [Payload 보존 연산과 계약 비교](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)에서 private 소유권, 주어진 baseline과의 비교, MCP 응답 이관, TLC 실패 진단, canonical artifact 준비를 설명한다. 패키지와 갱신 절차는 [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins)에 정리했다.
-
-프로젝트 JSON 버전(v1–v6), symbolic IR 버전, 플러그인 릴리즈는 별도의 번호다. 설치된 archive는 호스트가 다른 런타임을 불러올 때까지 해당 릴리즈의 동작을 유지한다. 기존 모델 그림도 기록된 소스와 renderer 버전을 유지한다.
-
-## 실제 모델 그림
-
-[Pele 모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)에서 커밋된 Architecture와 Order 예제를 볼 수 있다. 각 그림에는 렌더링한 모델과 소스 버전을 함께 표시했다.
