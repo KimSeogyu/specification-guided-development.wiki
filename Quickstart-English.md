@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
 
+**Historical guide:** This page describes its pinned pre-0.3 source, not the current support matrix. In v0.3.0-alpha.1, Rust generation and the v5/v6 profiles were removed. Keep an older SDK for these paths; use the [current domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) for new work. The original examples and links below remain unchanged.
+
 The Approval example models submission after approval. Its v2 full-state owner retains both `phase` and `approved`, so the same `phase="New"` can permit or reject `Submit`.
 
 ## Prerequisites
