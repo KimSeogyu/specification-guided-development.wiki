@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English)
 
+**과거 버전 가이드:** 이 페이지는 명시된 0.3 이전 소스를 설명하며 현재 지원표가 아니다. v0.3.0-alpha.1에서는 Rust 생성과 v5/v6 프로필이 제거되었다. 해당 경로에는 이전 SDK를 유지하고 새 작업은 [현재 도메인·이관 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901)를 따른다. 아래 기존 예제와 링크는 그대로 보존한다.
+
 Approval 예제는 승인 후에만 제출할 수 있는 흐름을 모델링한다. v2 full-state 소유자가 `phase`와 `approved`를 함께 보관하므로, 같은 `phase="New"`에서도 승인 여부에 따라 `Submit`을 허용하거나 거절한다.
 
 ## 준비
