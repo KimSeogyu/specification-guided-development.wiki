@@ -1,27 +1,47 @@
-# Specification Guided Development technical documentation
+# Specification Guided Development technical guide
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English)
 
-Specification Guided Development (SGD) **connects behavior rules in TLA+ to TypeScript and Rust implementations**. The toolchain checks models within its supported profiles, then generates state owners and source checks. Application code uses the generated interface to change protected state.
+SGD generates TypeScript domain code from controlled TLA+ models. It runs TLC, checks the finite operation protocol with Lean, and generates a domain object that owns its state and uses injected ports for application effects. The object admits an operation through the model and selects completion from the port's actual fulfillment or rejection.
 
-Executable profiles keep that state inside generated owners, which select transitions from the current state and input. The row and partition profiles extend this mechanism to native Rust Facts and batches of complete rows.
+This guide's current release is [v0.3.0-alpha.1](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1), published on 2026-10-26 at source commit `cff213dab3df15ef5ca4e172d49ef1e9c99960f7`. This is a breaking release: Rust generation and its analyzer, v5 row ownership, and v6 partition folds have been removed. Supported project schemas are v1 through v4 with TypeScript targets.
 
-## Reading guide
+## Start here
 
-| Goal | Documentation |
+| Purpose | Read |
 | --- | --- |
-| Select a native package and check for updates | [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) |
-| Go from a model to an executable API in approximately ten minutes | [Quickstart](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English) |
-| Understand the design and the checks at each compiler stage | [Design and architecture](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English) |
-| Select a version and JSON configuration | [Project schema](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English) |
-| Use the generated TypeScript and Rust owners | [Generated APIs](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English) |
-| Work with actual Facts and collections of rows | [Row and partition ownership](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership-English) |
-| Understand Rust analysis, codecs, and abstract resource support | [Source and resource profiles](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English) |
-| Follow the change, test, and CI workflow | [Verification and development](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English) |
-| Manage generated output and diagnose failures | [Output and troubleshooting](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting-English) |
-| Distinguish implemented guarantees from missing ones | [Guarantees and roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English) |
+| Understand the new domain, migration, and proof boundary | [0.3 alpha.1 domain guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) |
+| Choose and update the package for your agent | [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) |
+| Reproduce a domain build with TLC and Lean | [Pinned source quickstart](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/README.md#generate-a-typescript-domain) |
+| Configure ports and operation bindings | [Pinned domain contract](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/domain-code.md) |
+| Check changes and generated behavior | [Pinned verification guide](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/verification.md) |
+| Evaluate the separate pure-core experiment | [Bend evaluation](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/bend-evaluation.md) |
 
-## Project terms
+## Current structure and scope
+
+State stays inside the generated domain rather than in caller-owned mutable fields. The public API excludes internal start and completion actions. Dynamic guards select allowed transitions, while pending-state isolation and revision reservation prevent overlapping or caller-forged completion within the live object. Injected adapters perform real effects; their fulfillment or rejection determines the modeled result.
+
+| Profile | Role |
+| --- | --- |
+| v1 source checks | Diagnose declared transition edges and module dependencies. This is not a private state owner. |
+| v2 finite-owned | Own the complete supported finite state. The domain binding adds injected async ports and a checked finite operation protocol. |
+| v3 symbolic-owned | Support one opaque input domain through validated equality/copy relationships. |
+| v4 symbolic-owned | Keep independent opaque inputs and payload/provenance distinctions. |
+
+Lean checks a finite protocol, not the native TypeScript emitter, JavaScript runtime, or external adapter implementation. Ownership is per live object. Persistence, crash recovery, physical-effect correctness, effect atomicity, and application-wide coverage require separate evidence. The Bend experiment generates a pure core; it is not a private live owner, async driver, or installed-plugin target.
+
+## Earlier guides and diagrams
+
+The earlier compiler-profile guides remain available at their canonical URLs to reproduce pinned examples. They are historical documentation, not the current support matrix. Their Rust, row, partition, and retired roadmap instructions must not be applied to 0.3.0-alpha.1. Keep an older SDK pinned until an affected application has a deliberate migration plan.
+
+- [Earlier quickstart](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart-English), [design](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture-English), [project schema](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema-English), and [generated APIs](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs-English).
+- [Earlier row and partition ownership](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership-English), [source and resource profiles](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English), [verification](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development-English), [output troubleshooting](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting-English), and [historical guarantees and roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English).
+- [0.2 alpha.4 integration](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) retains its own source pin.
+- [Pele model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English) retain their original model and renderer source. The release removed the checked-in viewer files, but the immutable historical links remain reproducible. No new diagram is claimed for this release.
+
+Plugin release numbers and project schema versions are different. Publishing a release does not update an application's SDK pin or an existing agent session.
+
+## Terms used in the current and historical guides
 
 | Term | Meaning in this Wiki |
 | --- | --- |
@@ -37,28 +57,3 @@ Executable profiles keep that state inside generated owners, which select transi
 | Erasure | A mapping from a concrete model to an abstract model that retains the required behavior. |
 | Freshness check | A comparison between stored output and new stable artifacts from the current inputs. |
 | Storage authority | Control over loading and changing an actual resource. |
-
-## Supported profiles
-
-| Project | Purpose | Core input | Generated result |
-| --- | --- | --- | --- |
-| v1 | Transition-declaration and module-dependency diagnostics | A TLC graph projected onto one string variable | TS/Rust checker |
-| v2 `finite-owned` | Full finite-state ownership | Concrete states retaining every supported scalar variable | Private state with `read`/`send` |
-| v3 `symbolic-owned` | One opaque data input | SANY equality/copy relation | An owner that selects actions from actual input |
-| v4 `symbolic-owned` | Independent payload/provenance inputs | Two or three distinct nominal domains | Fixed-arity API and complete state |
-| v5 `row-owned` | Complete actual Rust Fact rows | Audited Eq, getters, metadata, and a v4 relation | Sealed Rust row owner / authenticated TS DTO |
-| v6 `partition-fold` | Closed collection fold | v5 rows + v2 control + literal family metadata | A single-consumption **unbound** report |
-
-Library and helper APIs support mixed opaque/finite inputs, abstract resource protocols, closed Rust source scope, and native codec recipes. These APIs operate separately from project versions v1–v6. The [roadmap](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English) describes integration work for loading, writers, restarts, and complete source coverage.
-
-## Source baseline and releases
-
-The original compiler-profile guides and Quickstart retain their inspected source baseline `67514ec9be6ac1279f6060c5c33dc74f54557923`. Alpha.4 additions are documented separately, so an older example remains reproducible without being presented as the latest API.
-
-The latest covered release is **v0.2.0-alpha.4**, published on 2026-10-25 at `2fc9b5247e003425bd7a161af8210e35d2643bfe`. [Retained operations and contract comparison](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) covers private payload ownership, supplied-baseline comparison, MCP response migration, typed TLC diagnostics, and canonical artifact preparation. [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) covers packages and updates.
-
-Project JSON versions (v1–v6), symbolic IR versions, and plugin releases use separate sequences. An installed archive keeps its own release behavior until the host loads another runtime. Existing model diagrams keep their recorded source and renderer versions.
-
-## Generated model diagrams
-
-The [Pele model diagrams](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations-English) show the committed Architecture and Order examples. Each diagram identifies its model and source revision.
