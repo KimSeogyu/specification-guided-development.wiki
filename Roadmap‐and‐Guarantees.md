@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English)
 
+**과거 버전 가이드:** 이 페이지는 명시된 0.3 이전 소스를 설명하며 현재 지원표가 아니다. v0.3.0-alpha.1에서는 Rust 생성과 v5/v6 프로필이 제거되었다. 해당 경로에는 이전 SDK를 유지하고 새 작업은 [현재 도메인·이관 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901)를 따른다. 아래 기존 예제와 링크는 그대로 보존한다.
+
 ## 구현 방향
 
 SGD의 구현 방향은 **보호할 상태와 데이터를 생성 코드가 소유하고, 허용된 API를 통해서만 다음 상태로 이동하게 하는 것**이다. 현재 실행 profile은 한 live object와 닫힌 데이터 fold에서 이 구조를 제공한다. 애플리케이션의 모든 잘못된 경로를 정적으로 표현 불가능하게 만드는 단계로 나아가려면 실제 source·resource·effect 경계까지 같은 소유 구조로 연결해야 한다.
