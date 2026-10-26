@@ -1,12 +1,12 @@
 # SGD 0.3 알파 1
 
-[English](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-0.3-Alpha-1-English) · [홈](https://github.com/KimSeogyu/specification-guided-development/wiki/Home)
+[English](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) · [홈](https://github.com/KimSeogyu/specification-guided-development/wiki/Home)
 
 ## 목적과 릴리즈 식별
 
 SGD `v0.3.0-alpha.1`은 비동기 포트를 사용하는 TypeScript 도메인 생성을 추가하고, Rust 생성 및 이에 의존한 행·파티션 프로파일을 제거한다. 애플리케이션의 SDK를 교체하기 전에 마이그레이션 요건을 확인해야 한다. 릴리즈 게시만으로 기존 에이전트 세션이나 애플리케이션 의존성이 갱신되지는 않는다.
 
-이 문서는 공개 저장소 **1431237867**의 릴리즈 **424448049**를 설명한다. 게시 시각은 **2026-10-26 15:54:02 UTC**이며, 태그는 커밋 **`cff213dab3df15ef5ca4e172d49ef1e9c99960f7`**을 직접 가리킨다. 아래 소스 링크는 이 커밋에 고정한다. [공식 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1)에서 배포 파일을 확인한다.
+이 문서는 공개 저장소 **1431237867**의 릴리즈 **424448049**를 설명한다. 게시 시각은 **2026-10-26 15:54:02 UTC**이며, 태그는 커밋 `cff213dab3df15ef5ca4e172d49ef1e9c99960f7`을 직접 가리킨다. 아래 소스 링크는 이 커밋에 고정한다. [공식 릴리즈](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1)에서 배포 파일을 확인한다.
 
 ## 주입 포트를 사용하는 비공개 도메인
 
