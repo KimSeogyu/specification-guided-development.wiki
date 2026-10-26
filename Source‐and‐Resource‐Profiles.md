@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English)
 
+**과거 버전 가이드:** 이 페이지는 명시된 0.3 이전 소스를 설명하며 현재 지원표가 아니다. v0.3.0-alpha.1에서는 Rust 생성과 v5/v6 프로필이 제거되었다. 해당 경로에는 이전 SDK를 유지하고 새 작업은 [현재 도메인·이관 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901)를 따른다. 아래 기존 예제와 링크는 그대로 보존한다.
+
 SGD는 행 표현, 프로젝트 소스, codec, resource protocol을 서로 다른 분석 단위로 다룬다. 이 문서는 v5의 whole-row 분석 범위와 CLI project v1–v6에 별도로 제공되는 library/helper API를 설명한다. 각 결과의 profile과 scope를 기준으로 필요한 증거를 조합하고, 실제 저장 권한으로 연결해야 할 작업은 로드맵에서 확인할 수 있다.
 
 ## Rust whole-row 분석의 범위
