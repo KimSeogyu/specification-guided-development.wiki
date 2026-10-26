@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English)
 
+**과거 버전 가이드:** 이 페이지는 명시된 0.3 이전 소스를 설명하며 현재 지원표가 아니다. v0.3.0-alpha.1에서는 Rust 생성과 v5/v6 프로필이 제거되었다. 해당 경로에는 이전 SDK를 유지하고 새 작업은 [현재 도메인·이관 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901)를 따른다. 아래 기존 예제와 링크는 그대로 보존한다.
+
 2026-10-25에 공개된 [0.2.0-alpha.4](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4)는 동기 연산의 성공·실패·거부 후에도 실제 payload를 보존하는 경계를 생성한다. 구조적 계약 비교와 간결한 MCP 응답도 추가되었다. 이 문서는 릴리즈 커밋 `2fc9b5247e003425bd7a161af8210e35d2643bfe`를 기준으로 하며, 이전 소스에 고정된 프로필 가이드를 보완한다.
 
 ## 연산 중에도 실제 payload의 소유권 유지
