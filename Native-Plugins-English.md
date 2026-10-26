@@ -2,65 +2,56 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English)
 
-SGD packages its runtime for Codex and Claude Code so each host can use the same modeling tools. Release **v0.2.0-alpha.4** adds retained operations, contract comparison, compact MCP responses, and revised marketplace preparation. This page describes the published release at commit `2fc9b5247e003425bd7a161af8210e35d2643bfe`.
+SGD provides independent Codex and Claude Code packages. This page covers [v0.3.0-alpha.1](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1) at source commit `cff213dab3df15ef5ca4e172d49ef1e9c99960f7`. The release adds TypeScript domain generation and removes Rust generation, its analyzer, and the v5/v6 profiles. Read the [domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) before updating an application that uses retired features.
 
-## Published packages
+## Select a package
 
-The [alpha.4 release](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4) supplies complete **macOS arm64** packages:
+| Distribution | Published files | Intended use |
+| --- | --- | --- |
+| Codex, macOS arm64 | TAR.GZ and ZIP | Independent native plugin runtime |
+| Claude Code, macOS arm64 | TAR.GZ and ZIP | Independent native plugin runtime |
+| SDK | `specification-guided-development-0.3.0-alpha.1.tgz` | SDK and CLI, not a complete native plugin distribution |
+| Release record | `release-manifest.json` | Source correspondence, tool versions, and asset integrity |
 
-| Host | Published archive formats |
-| --- | --- |
-| Codex | TAR.GZ |
-| Claude Code | TAR.GZ and ZIP |
+Select the archive for the host and compare it with the release manifest. Keep the complete payload and executable permissions. The launcher checks the recorded platform and refuses a different operating system or CPU architecture. A source build on another host is separate from a verified installed package on that host.
 
-The release also supplies `release-manifest.json`. Select the package for the intended host and platform, and check it against that manifest before installation. The package includes its runtime, dependencies, hidden host manifests, and native Rust analyzer. Keep the complete payload and executable permissions when moving it.
+Use Node.js 22 or newer, Java 17 or newer, and the pinned TLC JAR. Domain generation additionally requires an absolute path to Lean 4.35.0. TypeScript 7.0.2 is included in plugin runtimes. Rust and Cargo are no longer required. The preparer and launcher do not install these prerequisites or change global agent settings.
 
-The source packager can create TAR.GZ and ZIP outputs. Published assets determine which combinations are available for this release. Windows Rust CI and a source packaging option alone do not establish native installation support on another platform.
+## Prepare and activate
 
-## Check for a newer release
+Extract the chosen archive into its own directory. Run its marketplace preparer with the appropriate host:
 
-From a built alpha.4 source checkout:
+```sh
+node /absolute/extracted-plugin/scripts/prepare-marketplace.mjs \
+  --host codex --plugin /absolute/extracted-plugin \
+  --out /absolute/new-marketplace
+```
+
+Use `--host claude-code` for Claude Code. The output parent must exist; the destination must be new and outside the extracted plugin. The preparer validates and copies a self-contained marketplace and prints the host's installation commands. It does not install or activate the plugin. Keep the marketplace while it is in use, particularly for a host that loads a directory source directly.
+
+Use the [pinned installation instructions](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/plugins.md#use-codex) for Codex, or the [Claude Code instructions](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/plugins.md#use-claude-code) from the application project root with local scope. Start a fresh session, invoke the bundled skill, and verify an actual `sgd` MCP call. Preserve the intended project/user activation scope.
+
+## Check and update
 
 ```sh
 node dist/cli.js update-status --host codex --channel alpha
 ```
 
-Use `--host claude-code` for Claude Code. The equivalent MCP call is:
-
-```json
-{
-  "tool": "sgd_update_status",
-  "arguments": { "host": "codex", "channel": "alpha" }
-}
-```
-
-`stable` selects stable releases. `alpha` selects supported numeric alpha releases and stable promotions. The check compares the **running SGD runtime version** with public GitHub release and manifest metadata.
+Use `--host claude-code` for that host. The MCP equivalent is `sgd_update_status`. This bounded read-only check compares public release metadata with the running runtime, not every installed package or active session.
 
 | Result | Meaning |
 | --- | --- |
-| `update-available` | The selected channel has a newer version. Check archive availability separately. |
-| `current` | The running version matches the selected release. |
-| `ahead` | The running version is newer than the selected release. |
-| `unknown` | The available metadata or network response cannot establish a result. Continue the modeling task. |
+| `update-available` | The selected channel reports a newer release. |
+| `current` | The running runtime matches the selected release. |
+| `ahead` | The running runtime is newer than the selected release. |
+| `unknown` | Metadata or network access cannot establish a result. |
 
-The result separately reports whether an archive exists for the current platform and architecture. Archive verification is labeled `manifest-metadata-only`: the check reads metadata rather than downloading and inspecting archive contents. It prefers ZIP for Claude Code and TAR.GZ for Codex when both valid formats are available.
+The check does not install updates or schedule background work. Publication and download do not replace a runtime. For a local marketplace, retain its registered name and qualified plugin ID, place the complete new payload in a new version directory, update only the relevant catalogue entry, reject concurrent catalogue changes, and preserve the old payload for recovery. Follow the [pinned update procedure](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/plugins.md#update-a-local-marketplace), then check the version and MCP behavior in a fresh session.
 
-Requests have bounded time, response size, redirects, and pagination. Network failure, rate limiting, incomplete data, and invalid metadata return `unknown` without an automatic retry. Check `kind` in the JSON result; an operational `unknown` can still be a successful CLI invocation. The native Skills request one check per conversation when the tool is available, with one notice for a newer release.
+A directory marketplace cannot download release archives by itself. Claude's suitable remote marketplaces have a native auto-update option; Codex automatic delivery for this local path is not established. An application SDK pin remains a separate decision. Do not update a v5/v6 or Rust application merely because a newer release exists.
 
-## Updating an installed plugin
+## Evidence and limits
 
-The release check leaves installations and host settings unchanged. Update delivery remains a separate operation through the host's native plugin workflow. A directory marketplace first needs the complete new payload and an updated catalogue; its auto-update setting cannot fetch a new SGD archive by itself.
+This documentation pass read the published asset inventory, tag-resolved source, changed implementation, and tests. It did not install or execute the archives. The publisher reports that copied runtimes and all four independently extracted plugin archives passed MCP/TLC/Lean checks and generated TypeScript execution, and that the SDK tarball installed with the expected version. Those are release-reported results, not a fresh installed-host test performed here.
 
-For an existing installation, preserve its registered marketplace name, qualified plugin ID, project activation, and unrelated settings. Keep the prior payload for recovery. The [source installation guide](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md#update-an-existing-local-marketplace) describes the version-directory and catalogue workflow. Its examples still name alpha.3; select the actual intended release and matching manifest rather than copying those version strings unchanged.
-
-After an authorized update, check the runtime loaded by a fresh host session and its MCP tools. Installed inventory, an existing Desktop session, the application's SDK dependency pin, and the runtime serving a tool call can have different versions. For the tested Codex add workflow, user-level enablement can change temporarily, so scope restoration is part of the installation procedure. The bundled preparer does not perform that restoration.
-
-## Release changes and evidence
-
-[Alpha.4 integration guidance](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English) explains retained operations, contract comparison, the new default MCP summary, and typed TLC failures. Read it before adapting a consumer of older whole-IR responses.
-
-The marketplace preparer ignores ctime-only changes while retaining content, identity, permission, and inventory checks. At this release commit, the Claude alpha feed still points to the **alpha.3 ZIP**. Select the intended release archive and matching manifest; neither a release publication nor the read-only status check updates the installed payload.
-
-This documentation pass inspected the release, resolved tag, source delta, and implementation. It did not install or execute a package. The publisher reports copied-runtime and extracted-archive checks in the [alpha.4 release notes](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4). Installed-host upgrades, migration, background delivery, and currently serving versions require separate observations.
-
-Sources: [installation guide](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/docs/plugins.md), [marketplace preparer](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/plugins/prepare-marketplace.mjs), [Claude feed](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/marketplaces/claude-code/alpha/darwin-arm64/marketplace.json), [MCP entry point](https://github.com/KimSeogyu/specification-guided-development/blob/2fc9b5247e003425bd7a161af8210e35d2643bfe/src/mcp.ts).
+Keep package execution, installed-host activation, model/protocol checks, and application integration separate. The [verification guide](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/verification.md) identifies required native tools and conditional skips. For a missing domain proof, inspect the supplied Lean executable and diagnostics. For a platform mismatch, use a matching archive or a separately prepared platform build. For missing projects, use absolute MCP paths because the server can run from a plugin cache.
