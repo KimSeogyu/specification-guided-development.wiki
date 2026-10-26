@@ -2,6 +2,8 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees-English)
 
+**Historical guide:** This page describes its pinned pre-0.3 source, not the current support matrix. In v0.3.0-alpha.1, Rust generation and the v5/v6 profiles were removed. Keep an older SDK for these paths; use the [current domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) for new work. The original examples and links below remain unchanged.
+
 ## Implementation direction
 
 SGD’s implementation direction is to **let generated code own protected state and data, with permitted APIs controlling access to each next state**. Current executable profiles provide this structure for one live object and for closed data folds. Making every invalid application path statically unrepresentable requires the same ownership model across actual source, resource, and effect boundaries.
