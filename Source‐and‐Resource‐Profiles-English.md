@@ -2,7 +2,7 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles-English)
 
-**Historical guide:** This page describes its pinned pre-0.3 source, not the current support matrix. In v0.3.0-alpha.1, Rust generation and the v5/v6 profiles were removed. Keep an older SDK for these paths; use the [current domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) for new work. The original examples and links below remain unchanged.
+**Historical guide:** This page preserves its pinned pre-0.3 examples, not the current support matrix. The earlier Rust generator, analyzer, and v5/v6 profiles remain retired. Version 0.3.0-alpha.2 adds a separate Rust domain target; it does not restore those APIs. Keep the older SDK for the examples below and use the [current Rust domain guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902%E2%80%90English) for the new target.
 
 SGD analyzes row representations, project source, codecs, and resource protocols as distinct units. This page covers the v5 whole-row analyzer and the separate library/helper APIs available alongside CLI project versions 1–6. Use each result’s profile and scope to assemble the evidence needed for integration; the roadmap describes the remaining work on actual storage authority.
 
