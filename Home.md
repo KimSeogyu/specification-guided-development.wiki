@@ -4,18 +4,19 @@
 
 SGD는 통제된 TLA+ 모델에서 TypeScript 또는 Rust 도메인 코드를 생성하는 명세 기반 개발 도구이다. TLC로 모델을 확인하고 Lean으로 유한 연산 프로토콜을 검사한 뒤, 상태를 직접 소유하고 외부 효과에는 주입된 포트를 사용하는 도메인 객체를 생성한다. 객체는 모델의 전이로 연산을 허용하고 포트의 실제 이행 또는 거부 결과로 완료 전이를 선택한다.
 
-현재 문서의 기준은 2026-10-28에 공개된 [v0.3.0-alpha.2](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.2)이며, 소스 커밋은 `8f0a435896b11e74ef03c81a8ee4e9905d9d12a4`이다. 이번 릴리즈는 `binding.domain`을 사용하는 v2 finite-owned 프로젝트에 Rust 도메인 생성을 추가한다. 프로젝트 스키마 v1부터 v4까지의 TypeScript 대상은 유지하며, 이전 Rust 분석기와 v5 행·v6 파티션 프로필은 복원하지 않는다.
+현재 문서의 기준은 2026-10-28에 공개된 [v0.3.0-alpha.3](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.3)이며, 소스 커밋은 `5c86aa0f8776ba81e94e7031572d7b5f0be5c5df`이다. 이번 릴리즈는 빌드 요약 스키마를 바꾸고 사용하지 않는 리소스 프로토콜 검증기를 제거한다. alpha.2에서 추가한 `binding.domain` 기반 v2 finite-owned Rust 도메인은 유지한다. 프로젝트 스키마 v1부터 v4까지의 TypeScript 대상은 유지하며, 이전 Rust 분석기와 v5 행·v6 파티션 프로필은 복원하지 않는다.
 
 ## 읽는 순서
 
 | 목적 | 문서 |
 | --- | --- |
+| 빌드 요약 스키마와 리소스 API 변경 확인 | [0.3 alpha.3 호환성 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%903) |
 | 새 도메인 구조와 이관, 증명 범위 이해 | [0.3 alpha.2 Rust 도메인 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902) |
 | 에이전트별 패키지 선택과 갱신 | [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) |
-| TLC와 Lean을 사용한 도메인 빌드 재현 | [고정 소스 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/README.md#generate-a-typescript-domain) |
-| 포트와 연산 바인딩 설정 | [고정 소스 도메인 계약](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/domain-code.md) |
-| 변경과 생성 코드 동작 검증 | [고정 소스 검증 안내](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/verification.md) |
-| 별도 순수 코어 실험 평가 | [Bend 평가](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/bend-evaluation.md) |
+| TLC와 Lean을 사용한 도메인 빌드 재현 | [고정 소스 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/README.md#generate-a-typescript-domain) |
+| 포트와 연산 바인딩 설정 | [고정 소스 도메인 계약](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/domain-code.md) |
+| 변경과 생성 코드 동작 검증 | [고정 소스 검증 안내](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/verification.md) |
+| 별도 순수 코어 실험 평가 | [Bend 평가](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/bend-evaluation.md) |
 
 ## 현재 구조와 범위
 
