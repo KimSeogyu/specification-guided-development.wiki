@@ -2,7 +2,7 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4-English)
 
-**Historical guide:** This page describes its pinned pre-0.3 source, not the current support matrix. In v0.3.0-alpha.1, Rust generation and the v5/v6 profiles were removed. Keep an older SDK for these paths; use the [current domain and migration guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901%E2%80%90English) for new work. The original examples and links below remain unchanged.
+**Historical guide:** This page preserves its pinned pre-0.3 examples, not the current support matrix. The earlier Rust generator, analyzer, and v5/v6 profiles remain retired. Version 0.3.0-alpha.2 adds a separate Rust domain target; it does not restore those APIs. Keep the older SDK for the examples below and use the [current Rust domain guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902%E2%80%90English) for the new target.
 
 [Version 0.2.0-alpha.4](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.2.0-alpha.4), published on 2026-10-25, adds a generated boundary that keeps the actual payload when a synchronous operation succeeds, fails, or is refused. It also exposes structural contract comparison and smaller MCP results. This guide uses release commit `2fc9b5247e003425bd7a161af8210e35d2643bfe` and supplements the older, source-pinned profile guides.
 
