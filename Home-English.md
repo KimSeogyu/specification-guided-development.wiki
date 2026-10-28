@@ -4,18 +4,19 @@
 
 SGD generates TypeScript or Rust domain code from controlled TLA+ models. It runs TLC, checks the finite operation protocol with Lean, and generates a domain object that owns its state and uses injected ports for application effects. The object admits an operation through the model and selects completion from the port's actual fulfillment or rejection.
 
-This guide's current release is [v0.3.0-alpha.2](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.2), published on 2026-10-28 at source commit `8f0a435896b11e74ef03c81a8ee4e9905d9d12a4`. It adds Rust domain generation for v2 finite-owned projects with `binding.domain`. Project schemas v1 through v4 retain their TypeScript targets; the earlier Rust analyzer and v5 row and v6 partition profiles remain retired.
+This guide's current release is [v0.3.0-alpha.3](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.3), published on 2026-10-28 at source commit `5c86aa0f8776ba81e94e7031572d7b5f0be5c5df`. It changes the build-summary schema and removes the unused resource-protocol validator. The Rust domain target introduced in alpha.2 remains available for v2 finite-owned projects with `binding.domain`. Project schemas v1 through v4 retain their TypeScript targets; the earlier Rust analyzer and v5 row and v6 partition profiles remain retired.
 
 ## Start here
 
 | Purpose | Read |
 | --- | --- |
+| Read summary-schema and resource API compatibility changes | [0.3 alpha.3 compatibility guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%903%E2%80%90English) |
 | Understand the new domain, migration, and proof boundary | [0.3 alpha.2 Rust domain guide](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902%E2%80%90English) |
 | Choose and update the package for your agent | [Native plugins](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins-English) |
-| Reproduce a domain build with TLC and Lean | [Pinned source quickstart](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/README.md#generate-a-typescript-domain) |
-| Configure ports and operation bindings | [Pinned domain contract](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/domain-code.md) |
-| Check changes and generated behavior | [Pinned verification guide](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/verification.md) |
-| Evaluate the separate pure-core experiment | [Bend evaluation](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/bend-evaluation.md) |
+| Reproduce a domain build with TLC and Lean | [Pinned source quickstart](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/README.md#generate-a-typescript-domain) |
+| Configure ports and operation bindings | [Pinned domain contract](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/domain-code.md) |
+| Check changes and generated behavior | [Pinned verification guide](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/verification.md) |
+| Evaluate the separate pure-core experiment | [Bend evaluation](https://github.com/KimSeogyu/specification-guided-development/blob/5c86aa0f8776ba81e94e7031572d7b5f0be5c5df/docs/bend-evaluation.md) |
 
 ## Current structure and scope
 
