@@ -2,7 +2,7 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership-English)
 
-**과거 버전 가이드:** 이 페이지는 명시된 0.3 이전 소스를 설명하며 현재 지원표가 아니다. v0.3.0-alpha.1에서는 Rust 생성과 v5/v6 프로필이 제거되었다. 해당 경로에는 이전 SDK를 유지하고 새 작업은 [현재 도메인·이관 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901)를 따른다. 아래 기존 예제와 링크는 그대로 보존한다.
+**과거 버전 가이드:** 이 페이지는 고정된 0.3 이전 예제를 보존하며 현재 지원표가 아니다. 이전 Rust 생성기·분석기와 v5/v6 프로필은 여전히 폐기된 상태이다. 0.3.0-alpha.2는 별도의 Rust 도메인 대상을 추가하며 이전 API를 복원하지 않는다. 아래 예제에는 이전 SDK를 유지하고 새 대상에는 [현재 Rust 도메인 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902)를 따른다.
 
 v5와 v6는 v3/v4의 문자열 identity를 실제 애플리케이션 데이터에 연결하는 단계다. v5가 Rust Fact의 equality와 metadata를 포함한 완전한 행을 모델에 대응시키면, v6는 여러 행의 전이 결과를 하나의 닫힌 fold로 조합한다. 그 결과는 저장 전에 검토할 수 있는 **unbound data report**이며, 실제 파일을 읽고 쓰는 권한은 별도 경계에서 연결한다.
 
