@@ -2,20 +2,20 @@
 
 **Language / 언어:** [한국어](https://github.com/KimSeogyu/specification-guided-development/wiki/Home) · [English](https://github.com/KimSeogyu/specification-guided-development/wiki/Home-English)
 
-SGD는 통제된 TLA+ 모델에서 TypeScript 도메인 코드를 생성하는 명세 기반 개발 도구이다. TLC로 모델을 확인하고 Lean으로 유한 연산 프로토콜을 검사한 뒤, 상태를 직접 소유하고 외부 효과에는 주입된 포트를 사용하는 도메인 객체를 생성한다. 객체는 모델의 전이로 연산을 허용하고 포트의 실제 이행 또는 거부 결과로 완료 전이를 선택한다.
+SGD는 통제된 TLA+ 모델에서 TypeScript 또는 Rust 도메인 코드를 생성하는 명세 기반 개발 도구이다. TLC로 모델을 확인하고 Lean으로 유한 연산 프로토콜을 검사한 뒤, 상태를 직접 소유하고 외부 효과에는 주입된 포트를 사용하는 도메인 객체를 생성한다. 객체는 모델의 전이로 연산을 허용하고 포트의 실제 이행 또는 거부 결과로 완료 전이를 선택한다.
 
-현재 문서의 기준은 2026-10-26에 공개된 [v0.3.0-alpha.1](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.1)이며, 소스 커밋은 `cff213dab3df15ef5ca4e172d49ef1e9c99960f7`이다. 이번 릴리즈는 호환성을 깨는 변경을 포함한다. Rust 생성기와 분석기, v5 행 소유권, v6 파티션 폴드가 제거되었다. 현재 지원하는 프로젝트 스키마는 TypeScript 대상을 사용하는 v1부터 v4까지이다.
+현재 문서의 기준은 2026-10-28에 공개된 [v0.3.0-alpha.2](https://github.com/KimSeogyu/specification-guided-development/releases/tag/v0.3.0-alpha.2)이며, 소스 커밋은 `8f0a435896b11e74ef03c81a8ee4e9905d9d12a4`이다. 이번 릴리즈는 `binding.domain`을 사용하는 v2 finite-owned 프로젝트에 Rust 도메인 생성을 추가한다. 프로젝트 스키마 v1부터 v4까지의 TypeScript 대상은 유지하며, 이전 Rust 분석기와 v5 행·v6 파티션 프로필은 복원하지 않는다.
 
 ## 읽는 순서
 
 | 목적 | 문서 |
 | --- | --- |
-| 새 도메인 구조와 이관, 증명 범위 이해 | [0.3 alpha.1 도메인 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%901) |
+| 새 도메인 구조와 이관, 증명 범위 이해 | [0.3 alpha.2 Rust 도메인 안내](https://github.com/KimSeogyu/specification-guided-development/wiki/Release%E2%80%900.3%E2%80%90Alpha%E2%80%902) |
 | 에이전트별 패키지 선택과 갱신 | [네이티브 플러그인](https://github.com/KimSeogyu/specification-guided-development/wiki/Native-Plugins) |
-| TLC와 Lean을 사용한 도메인 빌드 재현 | [고정 소스 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/README.md#generate-a-typescript-domain) |
-| 포트와 연산 바인딩 설정 | [고정 소스 도메인 계약](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/domain-code.md) |
-| 변경과 생성 코드 동작 검증 | [고정 소스 검증 안내](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/verification.md) |
-| 별도 순수 코어 실험 평가 | [Bend 평가](https://github.com/KimSeogyu/specification-guided-development/blob/cff213dab3df15ef5ca4e172d49ef1e9c99960f7/docs/bend-evaluation.md) |
+| TLC와 Lean을 사용한 도메인 빌드 재현 | [고정 소스 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/README.md#generate-a-typescript-domain) |
+| 포트와 연산 바인딩 설정 | [고정 소스 도메인 계약](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/domain-code.md) |
+| 변경과 생성 코드 동작 검증 | [고정 소스 검증 안내](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/verification.md) |
+| 별도 순수 코어 실험 평가 | [Bend 평가](https://github.com/KimSeogyu/specification-guided-development/blob/8f0a435896b11e74ef03c81a8ee4e9905d9d12a4/docs/bend-evaluation.md) |
 
 ## 현재 구조와 범위
 
@@ -24,20 +24,22 @@ SGD는 통제된 TLA+ 모델에서 TypeScript 도메인 코드를 생성하는 �
 | 프로필 | 역할 |
 | --- | --- |
 | v1 소스 검사 | 선언된 전이와 모듈 의존성을 진단한다. 상태를 직접 소유하는 구조는 아니다. |
-| v2 finite-owned | 지원하는 유한 상태 전체를 소유한다. 도메인 바인딩을 사용하면 비동기 포트와 검사된 유한 연산 프로토콜을 연결한다. |
+| v2 finite-owned | 지원하는 유한 상태 전체를 소유한다. 도메인 바인딩을 사용하면 주입된 포트와 검사된 유한 연산 프로토콜을 연결한다. Rust는 비동기 포트와 payload를 보유하는 동기 소유자를 지원한다. |
 | v3 symbolic-owned | 검증한 equality/copy 관계로 한 opaque 입력 도메인을 지원한다. |
 | v4 symbolic-owned | 독립적인 opaque 입력과 payload/provenance 구분을 유지한다. |
 
-Lean이 검사하는 대상은 유한 프로토콜이며 TypeScript 생성기, JavaScript 런타임, 외부 어댑터 구현 자체는 아니다. 소유권은 살아 있는 객체 하나의 범위이다. 영속성, 장애 후 복구, 물리적 효과의 정확성, 효과의 원자성, 애플리케이션 전체 적용은 별도 근거가 필요하다. Bend 실험은 순수 코어를 생성하며 private 상태 소유자, 비동기 실행기 또는 설치형 플러그인 대상이 아니다.
+Rust 생성에는 Rust 1.92.0과 이에 맞는 rustfmt가 필요하다. 비동기 소유자는 `Ports`를 사용하고, 동기 소유자는 `SyncPorts`를 사용해 소유자를 소비하는 추출 시점까지 payload를 보유한다. `binding.rust.retainedVariable`은 이 보유 상태를 모든 도달 가능한 모델 상태에서 참인 Boolean에 연결하고, payload를 보유하지 않는 비동기 소유자를 제외한다.
+
+Lean이 검사하는 대상은 유한 프로토콜이며 TypeScript·Rust 생성기, 산출물 검사기, formatter, 언어 런타임, 외부 어댑터 구현 자체는 아니다. 소유권은 살아 있는 객체 하나의 범위이다. 영속성, 장애 후 복구, 물리적 효과의 정확성, 효과의 원자성, 애플리케이션 전체 적용은 별도 근거가 필요하다. Bend 실험은 순수 코어를 생성하며 private 상태 소유자, 비동기 실행기 또는 설치형 플러그인 대상이 아니다.
 
 ## 이전 가이드와 모델 그림
 
-기존 compiler-profile 가이드는 고정된 예제를 재현할 수 있도록 정식 URL에 보존한다. 아래 문서는 과거 버전의 설명이며 현재 지원표가 아니다. Rust, 행, 파티션, 폐기된 로드맵의 지침을 0.3.0-alpha.1에 적용하지 않는다. 영향을 받는 애플리케이션은 이관 계획을 마련할 때까지 기존 SDK 버전을 유지한다.
+기존 compiler-profile 가이드는 고정된 예제를 재현할 수 있도록 정식 URL에 보존한다. 아래 문서는 과거 버전의 설명이며 현재 지원표가 아니다. 이전 Rust, 행, 파티션, 폐기된 로드맵의 지침은 0.3.0-alpha.2의 새 Rust 도메인 대상을 설명하지 않는다. 영향을 받는 애플리케이션은 이관 계획을 마련할 때까지 기존 SDK 버전을 유지한다.
 
 - [이전 빠른 시작](https://github.com/KimSeogyu/specification-guided-development/wiki/Quickstart), [설계](https://github.com/KimSeogyu/specification-guided-development/wiki/Design%E2%80%90and%E2%80%90Architecture), [프로젝트 스키마](https://github.com/KimSeogyu/specification-guided-development/wiki/Project%E2%80%90Schema), [생성 API](https://github.com/KimSeogyu/specification-guided-development/wiki/Generated%E2%80%90APIs).
 - [이전 행·파티션 소유권](https://github.com/KimSeogyu/specification-guided-development/wiki/Row%E2%80%90and%E2%80%90Partition%E2%80%90Ownership), [소스·리소스 프로필](https://github.com/KimSeogyu/specification-guided-development/wiki/Source%E2%80%90and%E2%80%90Resource%E2%80%90Profiles), [검증](https://github.com/KimSeogyu/specification-guided-development/wiki/Verification%E2%80%90and%E2%80%90Development), [출력·문제 해결](https://github.com/KimSeogyu/specification-guided-development/wiki/Output%E2%80%90and%E2%80%90Troubleshooting), [과거 보장·로드맵](https://github.com/KimSeogyu/specification-guided-development/wiki/Roadmap%E2%80%90and%E2%80%90Guarantees).
 - [0.2 alpha.4 통합](https://github.com/KimSeogyu/specification-guided-development/wiki/Release-Alpha-4)은 해당 릴리즈의 소스 기준을 유지한다.
-- [Pele 모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)은 원래 모델과 렌더러 소스를 유지한다. 이번 릴리즈에서 저장된 viewer 파일은 제거되었지만 고정 커밋 링크는 재현용으로 남는다. 이번 릴리즈의 새 그림을 생성한 것으로 표시하지 않는다.
+- [Pele 모델 그림](https://github.com/KimSeogyu/specification-guided-development/wiki/Model-Visualizations)은 원래 모델과 렌더러 소스를 유지한다. 0.3.0-alpha.1에서 저장된 viewer 파일은 제거되었지만 고정 커밋 링크는 재현용으로 남는다. 이번 릴리즈의 새 그림을 생성한 것으로 표시하지 않는다.
 
 플러그인 릴리즈 번호와 프로젝트 스키마 버전은 별개이다. 릴리즈를 공개해도 애플리케이션의 SDK pin이나 실행 중인 에이전트 세션은 자동으로 바뀌지 않는다.
 
